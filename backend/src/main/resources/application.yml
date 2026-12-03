@@ -3,6 +3,16 @@ spring:
     name: documind-enterprise
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
+  # Temporary T-003A/T-003A-FIX guard: prevent unintended localhost:27017 connection before T-003C Atlas setup.
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration
+      - org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration
+      - org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration
+      - org.springframework.boot.mongodb.autoconfigure.health.MongoHealthContributorAutoConfiguration
+  data:
+    mongodb:
+      auto-index-creation: false
   servlet:
     multipart:
       max-file-size: 10MB

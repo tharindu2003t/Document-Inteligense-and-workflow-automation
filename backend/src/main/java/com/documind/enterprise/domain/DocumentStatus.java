@@ -30,5 +30,13 @@ public enum DocumentStatus {
      *             retained until formal academic approval is recorded.
      */
     @Deprecated(forRemoval = true)
-    ATS_REJECTED
+    ATS_REJECTED;
+
+    /**
+     * Returns true if this status belongs to the deprecated ATS scope (EDL-007)
+     * and must not be assigned in new active document workflows.
+     */
+    public boolean isDeprecatedAtsStatus() {
+        return this == HR_SHORTLISTED || this == ATS_REJECTED;
+    }
 }

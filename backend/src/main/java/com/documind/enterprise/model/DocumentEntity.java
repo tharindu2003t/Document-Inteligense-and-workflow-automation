@@ -9,8 +9,11 @@ import com.documind.enterprise.domain.IntakeChannel;
 import com.documind.enterprise.domain.SupportedLanguage;
 import com.documind.enterprise.dto.common.OcrBoundingBox;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -47,10 +50,16 @@ import java.util.Map;
 @CompoundIndex(name = "idx_docs_dept_status_created", def = "{'department': 1, 'status': 1, 'createdAt': -1}")
 public class DocumentEntity {
 
+    /**
+     * Matches spring.servlet.multipart.max-file-size=10MB (10 MiB = 10,485,760 bytes) in application.yml.
+     */
+    public static final long MAX_FILE_SIZE_BYTES = 10L * 1024L * 1024L;
+
     @Id
     private String id;
 
     @NotBlank
+    @Size(max = 64)
     @Indexed(unique = true)
     private String documentCode;
 
@@ -64,12 +73,19 @@ public class DocumentEntity {
     private String originalFilename;
 
     @NotBlank
+    @Size(max = 127)
     private String mimeType;
 
     @Positive
+    @Max(MAX_FILE_SIZE_BYTES)
     private long fileSizeBytes;
 
     @NotBlank
+    @Size(max = 128)
+    @Pattern(
+            regexp = "^\\d{4}/(0[1-9]|1[0-2])/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\\.[a-z0-9]{1,10})?$",
+            message = "storageRef must be a controlled relative YYYY/MM/<uuid>[.ext] reference"
+    )
     private String storageRef;
 
     @NotNull
@@ -94,6 +110,7 @@ public class DocumentEntity {
     private String displaySummary;
 
     @NotBlank
+    @Size(max = 64)
     private String uploadedBy;
 
     @Valid
@@ -109,6 +126,16 @@ public class DocumentEntity {
     @Version
     private Long version;
 
+    @AssertTrue(message = "ocrConfidence must be a finite number")
+    public boolean isOcrConfidenceFinite() {
+        return ocrConfidence == null || Double.isFinite(ocrConfidence);
+    }
+
+    @AssertTrue(message = "updatedAt must not precede createdAt")
+    public boolean isTemporalOrderValid() {
+        return createdAt == null || updatedAt == null || !updatedAt.isBefore(createdAt);
+    }
+
     @Getter
     @Setter
     @Builder
@@ -119,11 +146,13 @@ public class DocumentEntity {
         private String extractedText;
 
         @Size(max = 50)
-        private Map<String, @Valid ExtractedField> extractedFields;
+        private Map<@NotBlank @Size(max = 64) String, @NotNull @Valid ExtractedField> extractedFields;
 
         private boolean fieldsVerified;
+        @Size(max = 64)
         private String verifiedBy;
         private Instant verifiedAt;
+        @Size(max = 1000)
         private String extractionError;
     }
 
@@ -134,8 +163,11 @@ public class DocumentEntity {
     @AllArgsConstructor
     public static class ExtractedField {
         @NotBlank
+        @Size(max = 100)
         private String label;
+        @Size(max = 4000)
         private String originalValue;
+        @Size(max = 4000)
         private String verifiedValue;
 
         @DecimalMin("0.0")
@@ -144,6 +176,11 @@ public class DocumentEntity {
 
         @Valid
         private OcrBoundingBox boundingBox;
+
+        @AssertTrue(message = "field confidence must be a finite number")
+        public boolean isConfidenceFinite() {
+            return confidence == null || Double.isFinite(confidence);
+        }
     }
 
     @Getter
@@ -153,16 +190,27 @@ public class DocumentEntity {
     @AllArgsConstructor
     public static class ApprovalState {
         private ApprovalTier tier;
+
+        @DecimalMin("0.00")
+        @Digits(integer = 15, fraction = 2)
         private BigDecimal totalAmount;
 
         @Size(max = 5)
-        private List<String> stages;
+        private List<@NotBlank @Size(max = 80) String> stages;
 
         @Min(0)
         private int currentStageIndex;
 
         @Size(max = 5)
-        private List<@Valid ApprovalStepRecord> decisions;
+        private List<@NotNull @Valid ApprovalStepRecord> decisions;
+
+        @AssertTrue(message = "currentStageIndex must be within configured approval stages bounds")
+        public boolean isCurrentStageIndexWithinBounds() {
+            if (stages == null || stages.isEmpty()) {
+                return currentStageIndex == 0;
+            }
+            return currentStageIndex < stages.size();
+        }
     }
 
     @Getter
@@ -172,11 +220,14 @@ public class DocumentEntity {
     @AllArgsConstructor
     public static class ApprovalStepRecord {
         @NotBlank
+        @Size(max = 80)
         private String stageName;
         @NotNull
         private ApprovalDecision decision;
         @NotBlank
+        @Size(max = 64)
         private String actorId;
+        @Size(max = 500)
         private String comment;
         private Instant decidedAt;
     }

@@ -5,6 +5,7 @@ import com.documind.enterprise.domain.IntakeChannel;
 import com.documind.enterprise.domain.SupportedLanguage;
 import com.documind.enterprise.domain.WorkflowStatus;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -15,6 +16,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Version;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.CompoundIndexes;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -43,16 +45,20 @@ public class WorkflowLogEntity {
     private String id;
 
     @NotBlank
+    @Size(max = 64)
     @Indexed(unique = true)
     private String wfCode;
 
     @NotBlank
+    @Size(max = 64)
     private String documentId;
 
     @NotBlank
+    @Size(max = 64)
     private String documentCode;
 
     @NotBlank
+    @Size(max = 255)
     private String documentTitle;
 
     private SupportedLanguage language;
@@ -75,11 +81,19 @@ public class WorkflowLogEntity {
 
     @NotEmpty
     @Size(max = 10)
-    private List<@Valid WorkflowStep> steps;
+    private List<@NotNull @Valid WorkflowStep> steps;
 
     private Instant createdAt;
 
     private Instant updatedAt;
+
+    @Version
+    private Long version;
+
+    @AssertTrue(message = "updatedAt must not precede createdAt")
+    public boolean isTemporalOrderValid() {
+        return createdAt == null || updatedAt == null || !updatedAt.isBefore(createdAt);
+    }
 
     @Getter
     @Setter
@@ -88,10 +102,13 @@ public class WorkflowLogEntity {
     @AllArgsConstructor
     public static class WorkflowStep {
         @NotBlank
+        @Size(max = 120)
         private String title;
         @NotBlank
+        @Size(max = 500)
         private String description;
         @NotBlank
+        @Size(max = 32)
         private String state;
         private Instant completedAt;
     }
