@@ -1,0 +1,8 @@
+logging:
+  level:
+    root: WARN
+    com.documind.enterprise: INFO
+
+documind:
+  cors:
+    allowed-origins: http://localhost:5500
