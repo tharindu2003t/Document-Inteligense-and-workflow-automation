@@ -51,9 +51,9 @@ import java.util.Map;
 public class DocumentEntity {
 
     /**
-     * Matches spring.servlet.multipart.max-file-size=10MB (10 MiB = 10,485,760 bytes) in application.yml.
+     * Matches spring.servlet.multipart.max-file-size=20MB (20 MiB = 20,971,520 bytes) in application.yml.
      */
-    public static final long MAX_FILE_SIZE_BYTES = 10L * 1024L * 1024L;
+    public static final long MAX_FILE_SIZE_BYTES = 20L * 1024L * 1024L;
 
     @Id
     private String id;
@@ -106,6 +106,13 @@ public class DocumentEntity {
     @DecimalMax("100.0")
     private Double ocrConfidence;
 
+    @DecimalMin("0.0")
+    @DecimalMax("100.0")
+    private Double classificationConfidence;
+
+    @Size(max = 500)
+    private String triageReason;
+
     @Size(max = 500)
     private String displaySummary;
 
@@ -129,6 +136,11 @@ public class DocumentEntity {
     @AssertTrue(message = "ocrConfidence must be a finite number")
     public boolean isOcrConfidenceFinite() {
         return ocrConfidence == null || Double.isFinite(ocrConfidence);
+    }
+
+    @AssertTrue(message = "classificationConfidence must be a finite number")
+    public boolean isClassificationConfidenceFinite() {
+        return classificationConfidence == null || Double.isFinite(classificationConfidence);
     }
 
     @AssertTrue(message = "updatedAt must not precede createdAt")

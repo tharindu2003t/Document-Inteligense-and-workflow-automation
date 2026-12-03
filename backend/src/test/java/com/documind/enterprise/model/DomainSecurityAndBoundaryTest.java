@@ -25,7 +25,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -65,7 +68,7 @@ class DomainSecurityAndBoundaryTest {
                 .passwordHash(syntheticSecret)
                 .fullName("Kamal Silva")
                 .department(Department.FINANCE)
-                .roles(Set.of(UserRole.DEPT_MANAGER))
+                .role(UserRole.DEPT_MANAGER)
                 .enabled(true)
                 .createdAt(Instant.parse("2026-12-03T10:00:00Z"))
                 .updatedAt(Instant.parse("2026-12-03T10:05:00Z"))
@@ -75,30 +78,76 @@ class DomainSecurityAndBoundaryTest {
         assertThat(json).doesNotContain(syntheticSecret);
         assertThat(json).doesNotContain("passwordHash");
         assertThat(user.toString()).doesNotContain(syntheticSecret);
+        assertThat(user.toString()).contains("role=DEPT_MANAGER");
 
         assertThat(UserSummaryDto.class.getRecordComponents())
                 .extracting(rc -> rc.getName())
-                .doesNotContain("passwordHash");
+                .contains("role")
+                .doesNotContain("passwordHash", "roles");
     }
 
     @Test
-    void newlyReceivedDocumentAllowsNullOcrAndApprovalFieldsAndAcceptsExact10MbBoundary() {
-        DocumentEntity doc = baseValidDocumentBuilder()
-                .fileSizeBytes(DocumentEntity.MAX_FILE_SIZE_BYTES)
-                .detectedLanguage(null)
-                .ocrConfidence(null)
-                .ocrData(null)
-                .approvalState(null)
-                .build();
+    void newlyReceivedDocumentAllowsNullOcrAndClassificationAndEnforces20MiBBoundaries() throws IOException {
+        assertThat(DocumentEntity.MAX_FILE_SIZE_BYTES).isEqualTo(20_971_520L);
+        String yml = Files.readString(Path.of("src/main/resources/application.yml"));
+        assertThat(yml).contains("max-file-size: 20MB");
 
-        assertThat(validator.validate(doc)).isEmpty();
+        for (long validSize : new long[]{1L, 20_971_519L, 20_971_520L}) {
+            DocumentEntity doc = baseValidDocumentBuilder()
+                    .fileSizeBytes(validSize)
+                    .detectedLanguage(null)
+                    .ocrConfidence(null)
+                    .classificationConfidence(null)
+                    .triageReason(null)
+                    .ocrData(null)
+                    .approvalState(null)
+                    .build();
+            assertThat(validator.validate(doc)).isEmpty();
+        }
 
-        DocumentEntity oversized = baseValidDocumentBuilder()
-                .fileSizeBytes(DocumentEntity.MAX_FILE_SIZE_BYTES + 1L)
+        for (long invalidSize : new long[]{-1L, 0L, 20_971_521L}) {
+            DocumentEntity invalidDoc = baseValidDocumentBuilder()
+                    .fileSizeBytes(invalidSize)
+                    .build();
+            Set<ConstraintViolation<DocumentEntity>> violations = validator.validate(invalidDoc);
+            assertThat(violations).extracting(v -> v.getPropertyPath().toString())
+                    .contains("fileSizeBytes");
+        }
+    }
+
+    @Test
+    void hybridTriageModelsManualRoutingRejectionAndProcessingFailureDistinctly() {
+        DocumentEntity manualTriage = baseValidDocumentBuilder()
+                .department(Department.UNCLASSIFIED)
+                .category(DocumentCategory.UNCLASSIFIED)
+                .status(DocumentStatus.NEEDS_ROUTING)
+                .ocrConfidence(88.0)
+                .classificationConfidence(58.5)
+                .triageReason("High OCR quality but uncertain department classification")
                 .build();
-        Set<ConstraintViolation<DocumentEntity>> violations = validator.validate(oversized);
-        assertThat(violations).extracting(v -> v.getPropertyPath().toString())
-                .contains("fileSizeBytes");
+        assertThat(validator.validate(manualTriage)).isEmpty();
+
+        DocumentEntity processingFailed = baseValidDocumentBuilder()
+                .department(Department.UNCLASSIFIED)
+                .category(DocumentCategory.UNCLASSIFIED)
+                .status(DocumentStatus.PROCESSING_FAILED)
+                .triageReason("Tesseract engine timeout")
+                .ocrData(DocumentEntity.OcrData.builder()
+                        .extractionError("OCR process timed out")
+                        .build())
+                .build();
+        assertThat(validator.validate(processingFailed)).isEmpty();
+
+        DocumentEntity invalidClassification = baseValidDocumentBuilder()
+                .classificationConfidence(Double.NaN)
+                .build();
+        assertThat(validator.validate(invalidClassification)).isNotEmpty();
+
+        DocumentEntity outOfRangeClassification = baseValidDocumentBuilder()
+                .classificationConfidence(101.0)
+                .build();
+        assertThat(validator.validate(outOfRangeClassification)).extracting(v -> v.getPropertyPath().toString())
+                .contains("classificationConfidence");
     }
 
     @ParameterizedTest

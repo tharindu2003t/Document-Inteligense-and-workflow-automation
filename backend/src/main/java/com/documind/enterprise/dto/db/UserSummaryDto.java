@@ -3,10 +3,9 @@ package com.documind.enterprise.dto.db;
 import com.documind.enterprise.domain.Department;
 import com.documind.enterprise.domain.UserRole;
 
-import java.util.Set;
-
 /**
  * Public-safe user projection DTO. Never includes passwordHash.
+ * Aligned with EDL-011 (single role per user).
  */
 public record UserSummaryDto(
         String id,
@@ -14,7 +13,7 @@ public record UserSummaryDto(
         String email,
         String fullName,
         Department department,
-        Set<UserRole> roles,
+        UserRole role,
         boolean enabled
 ) {
 }

@@ -41,6 +41,9 @@ class MongoMappingVerificationTest {
         assertThat(wfMeta.getRequiredIdProperty().getName()).isEqualTo("id");
         assertThat(auditMeta.getRequiredIdProperty().getName()).isEqualTo("id");
 
+        assertThat(userMeta.getPersistentProperty("role")).isNotNull();
+        assertThat(userMeta.getPersistentProperty("roles")).isNull();
+
         MongoPersistentProperty docVersion = docMeta.getVersionProperty();
         MongoPersistentProperty wfVersion = wfMeta.getVersionProperty();
         assertThat(docVersion).isNotNull();
@@ -57,6 +60,8 @@ class MongoMappingVerificationTest {
         assertThat(docMeta.getPersistentProperty("ocrData")).isNotNull();
         assertThat(docMeta.getPersistentProperty("approvalState")).isNotNull();
         assertThat(docMeta.getPersistentProperty("detectedLanguage")).isNotNull();
+        assertThat(docMeta.getPersistentProperty("classificationConfidence")).isNotNull();
+        assertThat(docMeta.getPersistentProperty("triageReason")).isNotNull();
         assertThat(docMeta.getPersistentProperty("createdAt")).isNotNull();
 
         MongoPersistentEntity<?> ocrMeta = context.getRequiredPersistentEntity(DocumentEntity.OcrData.class);

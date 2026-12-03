@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -19,7 +18,6 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
-import java.util.Set;
 
 /**
  * Persistent user account entity mapped to the "users" MongoDB collection.
@@ -59,9 +57,8 @@ public class UserEntity {
     @NotNull
     private Department department;
 
-    @NotEmpty
-    @Size(min = 1, max = 7)
-    private Set<@NotNull UserRole> roles;
+    @NotNull
+    private UserRole role;
 
     @Builder.Default
     private boolean enabled = true;
@@ -78,6 +75,6 @@ public class UserEntity {
     @Override
     public String toString() {
         return "UserEntity{id='" + id + "', staffId='" + staffId + "', department=" + department
-                + ", roles=" + roles + ", enabled=" + enabled + "}";
+                + ", role=" + role + ", enabled=" + enabled + "}";
     }
 }

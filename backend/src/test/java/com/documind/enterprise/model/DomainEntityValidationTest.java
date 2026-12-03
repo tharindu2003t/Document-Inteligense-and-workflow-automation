@@ -52,7 +52,7 @@ class DomainEntityValidationTest {
                 .passwordHash("$2a$12$examplehashvalue")
                 .fullName("Kamal Silva")
                 .department(Department.FINANCE)
-                .roles(Set.of(UserRole.DEPT_MANAGER))
+                .role(UserRole.DEPT_MANAGER)
                 .enabled(true)
                 .createdAt(Instant.now())
                 .build();
@@ -61,19 +61,19 @@ class DomainEntityValidationTest {
     }
 
     @Test
-    void invalidEmailAndEmptyRolesFailUserValidation() {
+    void invalidEmailAndNullRoleFailUserValidation() {
         UserEntity user = UserEntity.builder()
                 .staffId("EMP-1002")
                 .email("not-an-email")
                 .passwordHash("$2a$12$examplehashvalue")
                 .fullName("Test User")
                 .department(Department.HR)
-                .roles(Set.of())
+                .role(null)
                 .build();
 
         Set<ConstraintViolation<UserEntity>> violations = validator.validate(user);
         assertThat(violations).extracting(v -> v.getPropertyPath().toString())
-                .contains("email", "roles");
+                .contains("email", "role");
     }
 
     @Test
