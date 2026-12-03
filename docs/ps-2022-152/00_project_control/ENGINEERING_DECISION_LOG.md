@@ -1,0 +1,9 @@
+# ENGINEERING DECISION LOG — DOCUMIND ENTERPRISE
+
+| Decision ID | Date | Topic | Decision / Clarification Needed | Rationale | Status |
+|---|---|---|---|---|---|
+| EDL-001 | 2026-12-03 | Java Version Alignment | Target Java 21 in `pom.xml` and CI/CD; flag local `JAVA_HOME` (JDK 24) mismatch | Proposal Page 1 explicitly specifies Java 21 + Spring Boot 3.3. JDK 24 may cause Lombok/ByteBuddy/Spring Boot 3.3 compatibility issues unless JDK 21 is installed. | APPROVED |
+| EDL-002 | 2026-12-03 | API Versioning Alignment | Standardize all backend REST endpoints under `/api/v1/**` | Proposal Pages 3–4 specify `/api/v1/auth/...`, `/api/v1/documents/...`, `/api/v1/hr/jobs`. Frontend prototype line 2274 displays `/api/v2/ingest/webhook` as static text; recommend aligning UI text to `/api/v1/ingest/webhook` in `PS/2022/219` integration. | APPROVED |
+| EDL-003 | 2026-12-03 | Unclassified Dept Naming | Map `UNCLASSIFIED` (Proposal Tier 0 SpEL) vs `UNASSIGNED` (Frontend Triage UI) | Proposal Page 3 uses `UNCLASSIFIED` for Tier 0 auto-reject, while frontend `DOC-9001` (64% confidence) uses `dept: "UNASSIGNED"`, `status: "Needs Routing"`. Preserve `UNCLASSIFIED` → `AUTO_REJECTED` rule; do not add `UNASSIGNED` exception without separate human approval. | OPEN_DECISION |
+| EDL-004 | 2026-12-03 | SpEL Security Sandbox | Use Spring `SimpleEvaluationContext.forReadOnlyDataBinding()` for Tier 0–4 evaluation | Prevents Remote Code Execution (RCE) / SpEL injection; expressions stored as trusted application constants/config, never user input. | APPROVED |
+| EDL-005 | 2026-12-03 | Verification Studio Bounding Boxes | Return normalized OCR bounding boxes (`page`, `x`, `y`, `width`, `height` in `[0.0, 1.0]`, 1-based page, top-left origin) per extracted field | Enables `PS/2022/219` to highlight real coordinates on multi-page PDFs and image scans instead of static HTML IDs. | APPROVED |

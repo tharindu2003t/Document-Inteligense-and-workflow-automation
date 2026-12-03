@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocuMind Enterprise — Document Intelligence & Governance Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Light Mode — High-Precision Zinc & Cobalt Palette (Linear / Ramp / Stripe) */
+    --bg: #FAFAFA;
+    --surface: #FFFFFF;
+    --surface-subtle: #F4F4F5;
+    --surface-hover: #F8FAFC;
+    --border: #E4E4E7;
+    --border-strong: #D4D4D8;
+    --text: #09090B;
+    --text-secondary: #3F3F46;
+    --text-muted: #71717A;
+
+    /* Sidebar — Deep Architectural Obsidian */
+    --sidebar-bg: #09090B;
+    --sidebar-surface: #121215;
+    --sidebar-border: #27272A;
+
+    /* Brand & Semantic Micro-Tokens */
+    --primary: #2563EB;
+    --primary-hover: #1D4ED8;
+    --primary-soft: rgba(37, 99, 235, 0.08);
+    --primary-border: rgba(37, 99, 235, 0.22);
+    --primary-glow: rgba(37, 99, 235, 0.14);
+
+    --emerald: #10B981;
+    --emerald-soft: rgba(16, 185, 129, 0.09);
+    --emerald-border: rgba(16, 185, 129, 0.24);
+    --emerald-text: #047857;
+
+    --amber: #F59E0B;
+    --amber-soft: rgba(245, 158, 11, 0.10);
+    --amber-border: rgba(245, 158, 11, 0.26);
+    --amber-text: #B45309;
+
+    --rose: #EF4444;
+    --rose-soft: rgba(239, 68, 68, 0.09);
+    --rose-border: rgba(239, 68, 68, 0.24);
+    --rose-text: #B91C1C;
+
+    --shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.04);
+    --shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.03), 0 4px 12px rgba(9, 9, 11, 0.02);
+    --shadow-md: 0 8px 24px -4px rgba(9, 9, 11, 0.06), 0 2px 6px -1px rgba(9, 9, 11, 0.03);
+    --shadow-lg: 0 24px 48px -12px rgba(9, 9, 11, 0.18);
+
+    --radius: 10px;
+    --radius-lg: 14px;
+    --ring: 0 0 0 3px var(--primary-glow);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  body.dark-mode {
+    --bg: #09090B;
+    --surface: #111114;
+    --surface-subtle: #18181B;
+    --surface-hover: #1F1F23;
+    --border: #27272A;
+    --border-strong: #3F3F46;
+    --text: #FAFAFA;
+    --text-secondary: #D4D4D8;
+    --text-muted: #A1A1AA;
+
+    --primary: #3B82F6;
+    --primary-hover: #60A5FA;
+    --primary-soft: rgba(59, 130, 246, 0.12);
+    --primary-border: rgba(59, 130, 246, 0.28);
+
+    --emerald-soft: rgba(16, 185, 129, 0.12);
+    --emerald-border: rgba(16, 185, 129, 0.28);
+    --emerald-text: #34D399;
+
+    --amber-soft: rgba(245, 158, 11, 0.12);
+    --amber-border: rgba(245, 158, 11, 0.28);
+    --amber-text: #FBBF24;
+
+    --rose-soft: rgba(239, 68, 68, 0.12);
+    --rose-border: rgba(239, 68, 68, 0.28);
+    --rose-text: #F87171;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.75);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body, button, input, select {
+    font-family: 'Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.2s ease, color 0.2s ease;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, .brand-title, .kpi-val {
+    font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', sans-serif;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .kpi-val, td, .count-badge, .ring-text, .tabular { font-variant-numeric: tabular-nums; }
+
+  body.lang-si, body.lang-ta { line-height: 1.65; }
+  :lang(si), :lang(ta) { line-height: 1.7; }
+
+  /* ==================== SEGMENTED CONTROLS & MICRO-BADGES ==================== */
+  .segmented {
+    display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+    background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 8px;
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 6px;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active {
+    background: var(--surface); color: var(--text);
+    box-shadow: var(--shadow-xs); border: 1px solid var(--border);
+  }
+
+  .lang-tag {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 18px; padding: 0 5px; margin-left: 6px;
+    border-radius: 4px; font-size: 10px; font-weight: 700; vertical-align: middle;
+    letter-spacing: 0.02em;
+  }
+  .lang-en { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+  .lang-si { background: var(--amber-soft); color: var(--amber-text); border: 1px solid var(--amber-border); }
+  .lang-ta { background: var(--emerald-soft); color: var(--emerald-text); border: 1px solid var(--emerald-border); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px;
+    border-radius: 6px; font-size: 11px; font-weight: 600; line-height: 1.2;
+    white-space: nowrap;
+  }
+  .badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .b-green { background: var(--emerald-soft); color: var(--emerald-text); border: 1px solid var(--emerald-border); }
+  .b-amber { background: var(--amber-soft); color: var(--amber-text); border: 1px solid var(--amber-border); }
+  .b-rose { background: var(--rose-soft); color: var(--rose-text); border: 1px solid var(--rose-border); }
+  .b-indigo { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+  .b-neutral { background: var(--surface-subtle); color: var(--text-secondary); border: 1px solid var(--border); }
+
+  /* ==================== TOAST NOTIFICATIONS ==================== */
+  .toast-container {
+    position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    background: #111114; color: #FAFAFA; padding: 11px 16px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 500; box-shadow: var(--shadow-lg);
+    border: 1px solid #27272A; display: flex; align-items: center; gap: 10px;
+    animation: toastIn 0.25s var(--ease); max-width: 390px;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+  /* ==================== BUTTONS & INPUTS ==================== */
+  .btn {
+    padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 33px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-emerald { background: var(--emerald); color: #FFFFFF; }
+  .btn-emerald:hover { background: #059669; }
+  .btn-rose-soft { background: var(--rose-soft); color: var(--rose-text); border-color: var(--rose-border); }
+  .btn-rose-soft:hover { background: rgba(239, 68, 68, 0.16); }
+  .btn-ghost { background: var(--surface); color: var(--text-secondary); border-color: var(--border); box-shadow: var(--shadow-xs); }
+  .btn-ghost:hover { background: var(--surface-subtle); color: var(--text); border-color: var(--border-strong); }
+
+  .input-box {
+    width: 100%; padding: 8.5px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 13px; background: var(--surface); color: var(--text); outline: none; transition: 0.15s;
+    box-shadow: var(--shadow-xs);
+  }
+  .input-box:focus { border-color: var(--primary); box-shadow: var(--ring); }
+
+  .section-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-muted); margin-bottom: 8px; display: block;
+  }
+
+  /* ==================== 1. ARCHITECTURAL SPLIT-SCREEN SIGN-IN ==================== */
+  .login-page { display: flex; min-height: 100vh; background: var(--surface); }
+  .login-visual {
+    flex: 1.05; position: relative; overflow: hidden;
+    background: #09090B; color: #FAFAFA;
+    padding: 40px 48px; display: flex; flex-direction: column; justify-content: space-between;
+    border-right: 1px solid #27272A;
+  }
+  .login-visual::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 36px 36px; pointer-events: none;
+  }
+  .login-visual::after {
+    content: ""; position: absolute; top: -18%; left: -10%; width: 540px; height: 540px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, transparent 68%);
+    pointer-events: none;
+  }
+  .brand-lockup { display: flex; align-items: center; gap: 11px; position: relative; z-index: 2; }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    display: grid; place-items: center;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.025em; }
+  .brand-pill {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 5px; margin-left: 6px;
+    background: rgba(255,255,255,0.08); color: #A1A1AA; border: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .hero-block { position: relative; z-index: 2; max-width: 520px; margin: 16px 0; }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 500;
+    color: #D4D4D8; background: rgba(255,255,255,0.04); border: 1px solid #27272A;
+    padding: 5px 11px; border-radius: 99px; margin-bottom: 18px;
+  }
+  .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: #10B981; box-shadow: 0 0 8px #10B981; }
+  .hero-block h1 {
+    font-size: 31px; line-height: 1.2; font-weight: 800; letter-spacing: -0.03em;
+    margin-bottom: 14px; color: #FFFFFF;
+  }
+  .hero-block p { font-size: 13.5px; line-height: 1.65; color: #A1A1AA; margin-bottom: 24px; }
+
+  .live-stream-panel {
+    background: #111114; border: 1px solid #27272A; border-radius: 12px;
+    padding: 14px; display: grid; gap: 10px; position: relative; z-index: 2;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+  }
+  .stream-header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: #71717A; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+    padding-bottom: 8px; border-bottom: 1px solid #1F1F23;
+  }
+  .stream-row {
+    background: #18181B; border: 1px solid #27272A; border-radius: 8px;
+    padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .stream-row strong { display: block; font-size: 12.5px; color: #FAFAFA; font-weight: 600; }
+  .stream-row span { display: block; font-size: 11px; color: #A1A1AA; margin-top: 2px; }
+  .conf-meter { width: 64px; height: 4px; background: #27272A; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+  .conf-meter i { display: block; height: 100%; background: #3B82F6; border-radius: 99px; }
+
+  .login-footer-metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    border-top: 1px solid #27272A; padding-top: 18px; position: relative; z-index: 2;
+  }
+  .login-footer-metrics div strong { font-size: 18px; font-weight: 800; display: block; color: #FFFFFF; letter-spacing: -0.02em; }
+  .login-footer-metrics div span { font-size: 11.5px; color: #71717A; }
+
+  .login-form-side {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    padding: 32px 52px; max-width: 620px; margin: 0 auto; background: var(--surface);
+  }
+  .login-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 10px; flex-wrap: wrap; }
+  .login-form-side h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 4px; }
+  .login-form-side .subtitle { color: var(--text-muted); font-size: 13px; margin-bottom: 20px; line-height: 1.5; }
+
+  .dept-selector-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+  .dept-tile {
+    border: 1px solid var(--border); border-radius: 9px; padding: 10px 10px;
+    background: var(--surface); cursor: pointer; text-align: left; transition: all 0.15s ease;
+    display: flex; align-items: center; gap: 9px; box-shadow: var(--shadow-xs);
+  }
+  .dept-tile:hover { border-color: var(--border-strong); background: var(--surface-subtle); }
+  .dept-tile.active {
+    border-color: var(--primary); background: var(--primary-soft);
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+  .dept-tile .d-ico {
+    width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center;
+    background: var(--surface-subtle); color: var(--text-secondary); flex-shrink: 0;
+  }
+  .dept-tile.active .d-ico { background: var(--primary); color: #FFFFFF; }
+  .dept-tile .name { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.25; }
+
+  .two-field-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; }
+  .field-group { margin-bottom: 12px; }
+  .field-group label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 5px; color: var(--text-secondary); }
+
+  .btn-submit {
+    width: 100%; padding: 10.5px; border-radius: 8px; border: none;
+    background: var(--primary); color: #FFFFFF; font-size: 13px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.15);
+    transition: all 0.15s ease; margin-top: 4px;
+  }
+  .btn-submit:hover { background: var(--primary-hover); }
+
+  .alert-banner {
+    display: none; padding: 10px 12px; border-radius: 8px; font-size: 12px; font-weight: 500;
+    background: var(--rose-soft); color: var(--rose-text); border: 1px solid var(--rose-border); margin-bottom: 14px;
+  }
+
+  .quick-access-header {
+    display: flex; align-items: center; gap: 10px; margin: 18px 0 10px;
+    font-size: 10.5px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .quick-access-header::before, .quick-access-header::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .quick-role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .role-chip {
+    padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+    cursor: pointer; text-align: left; transition: 0.15s;
+  }
+  .role-chip:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .role-chip strong { display: block; font-size: 11.5px; color: var(--text); font-weight: 600; }
+  .role-chip span { font-size: 10.5px; color: var(--text-muted); display: block; margin-top: 1px; }
+
+  .admin-portal-bar {
+    margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-muted); gap: 10px;
+  }
+  .admin-portal-link {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 7px;
+    background: var(--surface-subtle); color: var(--text); font-weight: 600; font-size: 12px;
+    border: 1px solid var(--border); cursor: pointer; transition: 0.15s;
+  }
+  .admin-portal-link:hover { border-color: var(--border-strong); background: var(--border); }
+
+  /* ==================== 2. DEDICATED SYSTEM ADMIN CONSOLE LOGIN ==================== */
+  .admin-login-page {
+    display: none; min-height: 100vh; background: #09090B;
+    color: #FAFAFA; align-items: center; justify-content: center; padding: 24px;
+    background-image: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.15), transparent 55%);
+  }
+  .admin-auth-card {
+    width: 100%; max-width: 470px; background: #111114;
+    border: 1px solid #27272A; border-radius: 14px; padding: 32px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+  }
+  .admin-shield-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px;
+    background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3);
+    color: #60A5FA; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em;
+  }
+  .admin-auth-card h2 { font-size: 21px; font-weight: 800; margin: 12px 0 6px; color: #FFFFFF; letter-spacing: -0.02em; }
+  .admin-auth-card p { font-size: 13px; color: #A1A1AA; margin-bottom: 20px; line-height: 1.55; }
+  .admin-input {
+    width: 100%; padding: 9.5px 12px; border-radius: 8px; border: 1px solid #27272A;
+    background: #09090B; color: #FAFAFA; font-size: 13px; outline: none;
+  }
+  .admin-input:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+  .member-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .member-chip {
+    padding: 9px 8px; border-radius: 8px; border: 1px solid #27272A;
+    background: #18181B; color: #FAFAFA; cursor: pointer; text-align: center; transition: 0.15s;
+  }
+  .member-chip:hover { border-color: #3B82F6; background: rgba(59, 130, 246, 0.12); }
+  .member-chip strong { display: block; font-size: 11.5px; color: #60A5FA; font-family: 'JetBrains Mono', monospace; }
+  .member-chip span { font-size: 10.5px; color: #A1A1AA; display: block; margin-top: 2px; }
+  .back-dept-btn {
+    margin-top: 16px; width: 100%; padding: 9px; border-radius: 8px; border: 1px solid #27272A;
+    background: transparent; color: #A1A1AA; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .back-dept-btn:hover { background: #18181B; color: #FAFAFA; }
+
+  /* ==================== 3. WORKSPACE SHELL (LINEAR / RAMP ARCHITECTURE) ==================== */
+  .workspace { display: none; min-height: 100vh; }
+  .sidebar {
+    width: 256px; background: var(--sidebar-bg); color: #A1A1AA;
+    position: fixed; top: 0; bottom: 0; left: 0; padding: 16px 12px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    border-right: 1px solid var(--sidebar-border); z-index: 50;
+  }
+  .sidebar-brand {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 6px 14px; border-bottom: 1px solid var(--sidebar-border); color: #FAFAFA;
+  }
+  .live-channels-pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600;
+    color: #34D399; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25);
+    padding: 3px 7px; border-radius: 99px;
+  }
+
+  .scope-card {
+    margin: 12px 2px; padding: 10px 11px; border-radius: 9px;
+    background: var(--sidebar-surface); border: 1px solid var(--sidebar-border);
+  }
+  .scope-card small { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #71717A; font-weight: 600; display: block; }
+  .scope-card strong { color: #FAFAFA; font-size: 12.5px; display: block; margin-top: 2px; font-weight: 600; }
+  .scope-select {
+    width: 100%; margin-top: 8px; padding: 6px 8px; border-radius: 6px;
+    background: #09090B; color: #FAFAFA; border: 1px solid #27272A; font-size: 11.5px; outline: none;
+  }
+
+  .nav-menu { list-style: none; display: grid; gap: 2px; margin-top: 4px; }
+  .nav-btn {
+    position: relative; display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; border-radius: 7px; font-size: 12.5px; font-weight: 500;
+    color: #A1A1AA; cursor: pointer; transition: all 0.12s ease;
+    border: 1px solid transparent;
+  }
+  .nav-btn:hover { background: #18181B; color: #FAFAFA; }
+  .nav-btn.active {
+    background: #18181B; color: #FFFFFF; font-weight: 600;
+    border-color: #27272A; box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+  .nav-btn.active::before {
+    content: ""; position: absolute; left: -12px; top: 7px; bottom: 7px;
+    width: 2.5px; border-radius: 0 2px 2px 0; background: #3B82F6;
+  }
+  .nav-left { display: flex; align-items: center; gap: 9px; }
+  .nav-ico { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.85; }
+  .count-badge {
+    font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px;
+    background: #27272A; color: #D4D4D8;
+  }
+  .nav-btn.active .count-badge { background: rgba(59, 130, 246, 0.2); color: #93C5FD; }
+
+  .sidebar-footer { border-top: 1px solid var(--sidebar-border); padding-top: 12px; }
+  .profile-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .profile-info { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .avatar-circle {
+    width: 32px; height: 32px; border-radius: 7px;
+    background: #18181B; border: 1px solid #27272A;
+    color: #FAFAFA; font-weight: 700; font-size: 11px; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .profile-info strong { display: block; color: #FAFAFA; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .profile-info span { display: block; font-size: 10.5px; color: #71717A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn {
+    background: transparent; border: 1px solid #27272A;
+    color: #A1A1AA; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .icon-btn:hover { background: rgba(239, 68, 68, 0.15); color: #F87171; border-color: rgba(239, 68, 68, 0.35); }
+
+  /* ==================== MAIN CONTENT & TOP HEADER ==================== */
+  .main-area { margin-left: 256px; width: calc(100% - 256px); padding: 0 32px 48px; max-width: 1560px; }
+  .top-header {
+    position: sticky; top: 0; z-index: 40;
+    margin: 0 -32px 24px; padding: 12px 32px;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: saturate(1.5) blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); margin-bottom: 2px;
+  }
+  .breadcrumb span.current { color: var(--text-secondary); font-weight: 600; }
+  .top-header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* Command K Trigger */
+  .cmd-trigger {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-muted); font-size: 12px; cursor: pointer;
+    min-width: 210px; box-shadow: var(--shadow-xs); transition: 0.15s;
+  }
+  .cmd-trigger:hover { border-color: var(--border-strong); color: var(--text); }
+  .kbd {
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+    padding: 1px 5px; border-radius: 4px; background: var(--surface-subtle);
+    border: 1px solid var(--border); color: var(--text-muted);
+  }
+
+  .menu-btn {
+    display: none; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer; place-items: center;
+  }
+  .scrim { display: none; }
+
+  /* ==================== CARDS, KPI SPARKLINES & PIPELINE ==================== */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .card:hover { border-color: var(--border-strong); }
+
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; color: var(--text-muted); font-size: 12px; font-weight: 500; }
+  .kpi-main { display: flex; align-items: flex-end; justify-content: space-between; margin: 10px 0 6px; gap: 8px; }
+  .kpi-val { font-size: 25px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .kpi-foot { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+
+  /* Governance Pipeline Stepper */
+  .pipeline-card { margin-bottom: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow-sm); }
+  .pipeline-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+  .pipeline-header h3 { font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .pipeline-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .p-step {
+    padding: 11px 12px; border-radius: 8px; background: var(--bg);
+    border: 1px solid var(--border); display: flex; align-items: flex-start; gap: 10px; transition: 0.15s;
+  }
+  .p-step:hover { border-color: var(--primary-border); background: var(--primary-soft); }
+  .p-num {
+    width: 22px; height: 22px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-size: 11px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .p-step strong { font-size: 12.5px; font-weight: 600; display: block; margin-bottom: 2px; }
+  .p-step span { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; display: block; }
+
+  .mixbar { display: flex; height: 7px; border-radius: 99px; overflow: hidden; background: var(--surface-subtle); margin: 12px 0 10px; gap: 2px; }
+  .mixbar i { display: block; border-radius: 99px; transition: width 0.4s var(--ease); }
+  .mix-legend { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
+  .mix-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+
+  .grid-2-1 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; margin-bottom: 18px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* ==================== TABLES & INTERACTIVE ROWS ==================== */
+  .table-wrap { overflow-x: auto; padding: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    text-align: left; padding: 10px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-muted); background: var(--surface-subtle); border-bottom: 1px solid var(--border); white-space: nowrap; font-weight: 600;
+  }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr { cursor: pointer; transition: background 0.1s ease; }
+  tbody tr:hover td { background: var(--surface-hover); }
+
+  /* ==================== UPLOAD ZONE ==================== */
+  .upload-box {
+    border: 1.5px dashed var(--border-strong); border-radius: 10px; padding: 28px 20px;
+    text-align: center; background: var(--bg); cursor: pointer; transition: 0.15s; margin-bottom: 16px;
+  }
+  .upload-box:hover, .upload-box.dragover { border-color: var(--primary); background: var(--primary-soft); }
+  .sim-bar { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  /* ==================== CANDIDATE CARDS ==================== */
+  .cand-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .cand-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .ring-wrap { position: relative; width: 58px; height: 58px; flex-shrink: 0; display: grid; place-items: center; }
+  .ring-wrap svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+  .ring-text { font-size: 13px; font-weight: 800; }
+  .chip { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 500; background: var(--surface-subtle); border: 1px solid var(--border); margin: 3px 4px 0 0; }
+
+  /* ==================== APPROVAL STEPPER & WORKFLOW ==================== */
+  .approval-card { display: flex; flex-direction: column; gap: 12px; }
+  .stepper { display: flex; align-items: center; gap: 8px; }
+  .st-node {
+    flex: 1; padding: 7px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--bg); text-align: center; color: var(--text-muted);
+  }
+  .st-done { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald-text); }
+  .st-curr { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-text); }
+
+  .wf-flow-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 12px; box-shadow: var(--shadow-sm); cursor: pointer; transition: 0.15s;
+  }
+  .wf-flow-card:hover { border-color: var(--border-strong); }
+  .wf-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .wf-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .wf-node {
+    padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); font-size: 11.5px;
+  }
+  .wf-node.done { background: var(--emerald-soft); border-color: var(--emerald-border); }
+  .wf-node.active { background: var(--amber-soft); border-color: var(--amber-border); }
+  .wf-node strong { display: block; font-size: 12px; margin-bottom: 2px; }
+  .wf-node span { color: var(--text-muted); font-size: 11px; display: block; }
+
+  /* ==================== VERIFICATION STUDIO ==================== */
+  .invoice-sheet {
+    background: #FFFFFF; color: #09090B; border: 1px solid #D4D4D8; border-radius: 10px;
+    padding: 26px; box-shadow: var(--shadow-sm);
+  }
+  .scan-box { padding: 2px 6px; border-radius: 4px; border: 1.5px solid transparent; transition: 0.15s; }
+  .scan-box.highlighted { background: #FEF08A; border-color: #EAB308; box-shadow: 0 0 0 3px rgba(234,179,8,0.22); }
+
+  /* ==================== SLIDE-OVER DOCUMENT INSPECTOR DRAWER ==================== */
+  .drawer-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(9, 9, 11, 0.45);
+    backdrop-filter: blur(2px); z-index: 100; justify-content: flex-end;
+  }
+  .drawer-backdrop.open { display: flex; }
+  .drawer-panel {
+    width: 100%; max-width: 440px; background: var(--surface); height: 100%;
+    border-left: 1px solid var(--border); padding: 24px; overflow-y: auto;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: var(--shadow-lg); animation: drawerSlide 0.22s var(--ease);
+  }
+  @keyframes drawerSlide { from { transform: translateX(100%); } to { transform: none; } }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+  .meta-cell { padding: 10px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); }
+  .meta-cell small { display: block; font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .meta-cell strong { display: block; font-size: 12.5px; margin-top: 3px; word-break: break-all; }
+
+  /* ==================== COMMAND PALETTE MODAL (⌘K) ==================== */
+  .cmd-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(9, 9, 11, 0.55);
+    backdrop-filter: blur(4px); z-index: 200; align-items: flex-start; justify-content: center; padding-top: 11vh;
+  }
+  .cmd-backdrop.open { display: flex; }
+  .cmd-modal {
+    width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: 12px; box-shadow: var(--shadow-lg); overflow: hidden;
+    animation: cmdPop 0.16s var(--ease);
+  }
+  @keyframes cmdPop { from { opacity: 0; transform: scale(0.97) translateY(-6px); } to { opacity: 1; transform: none; } }
+  .cmd-input-row {
+    display: flex; align-items: center; gap: 10px; padding: 13px 16px; border-bottom: 1px solid var(--border);
+  }
+  .cmd-input {
+    flex: 1; border: none; background: transparent; color: var(--text); font-size: 14px; outline: none;
+  }
+  .cmd-results { max-height: 340px; overflow-y: auto; padding: 8px; }
+  .cmd-group-label { font-size: 10.5px; font-weight: 600; color: var(--text-muted); padding: 6px 10px 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .cmd-item {
+    display: flex; align-items: center; justify-content: space-between; padding: 9px 10px;
+    border-radius: 7px; cursor: pointer; font-size: 13px; color: var(--text);
+  }
+  .cmd-item:hover { background: var(--primary-soft); color: var(--primary); }
+  .cmd-footer {
+    padding: 8px 14px; background: var(--surface-subtle); border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted);
+  }
+
+  #viewBody > * { animation: rise 0.28s var(--ease) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 1120px) {
+    .kpi-row, .pipeline-steps, .wf-track { grid-template-columns: repeat(2, 1fr); }
+    .grid-2-1, .grid-2, .cand-grid { grid-template-columns: 1fr; }
+    .login-visual { display: none; }
+  }
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); transition: transform 0.25s var(--ease); width: 268px; }
+    body.nav-open .sidebar { transform: none; }
+    body.nav-open .scrim { display: block; position: fixed; inset: 0; background: rgba(9,9,11,0.6); z-index: 45; }
+    .main-area { margin-left: 0; width: 100%; padding: 0 16px 40px; }
+    .top-header { margin: 0 -16px 18px; padding: 12px 16px; }
+    .menu-btn { display: grid; }
+    .dept-selector-grid, .quick-role-grid, .member-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-field-row { grid-template-columns: 1fr; }
+    .cmd-trigger { min-width: 140px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+
+<!-- ==================== SLIDE-OVER DOCUMENT INSPECTOR DRAWER ==================== -->
+<div id="inspectorDrawer" class="drawer-backdrop" onclick="if(event.target===this) closeInspector()">
+  <div class="drawer-panel" id="inspectorContent"></div>
+</div>
+
+<!-- ==================== COMMAND PALETTE MODAL (⌘K) ==================== -->
+<div id="cmdPalette" class="cmd-backdrop" onclick="if(event.target===this) closeCmd()">
+  <div class="cmd-modal">
+    <div class="cmd-input-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="cmdSearchInput" class="cmd-input" placeholder="Type a command or search documents, vendors, departments..." oninput="renderCmdResults()">
+      <span class="kbd">ESC</span>
+    </div>
+    <div class="cmd-results" id="cmdResultsList"></div>
+    <div class="cmd-footer">
+      <span>DocuMind Command Bar</span>
+      <span>Click an item to jump or inspect</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 1. CORPORATE DEPARTMENT SIGN-IN SCREEN ==================== -->
+<div id="loginScreen" class="login-page">
+  <div class="login-visual">
+    <div class="brand-lockup">
+      <div class="logo-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+      </div>
+      <div class="brand-title">DocuMind <span class="brand-pill">Enterprise</span></div>
+    </div>
+
+    <div class="hero-block">
+      <div class="hero-eyebrow"><span class="pulse-dot"></span> <span id="heroEyebrow">ISO-27001 Aligned • Trilingual (EN / සිං / தமி) • Zero-Duplicate Governance</span></div>
+      <h1 id="heroTitle">Enterprise Document Intelligence & Automated Approval Governance.</h1>
+      <p id="heroDesc">Eliminate manual data entry, block duplicate vendor payments before disbursement, and route multi-language documents directly to authorized department queues.</p>
+
+      <div class="live-stream-panel">
+        <div class="stream-header">
+          <span>Live Gatekeeper & OCR Telemetry</span>
+          <span style="color:#34D399;">● 4 Channels Active</span>
+        </div>
+        <div class="stream-row">
+          <div>
+            <strong>Apex_Logistics_INV-2041.pdf</strong>
+            <span id="gc1Sub">Corporate Email Ingestion • LKR 1,239,000.00</span>
+          </div>
+          <div style="text-align:right;">
+            <span class="badge b-indigo" id="gc1Tag">Routed → Finance</span>
+            <div class="conf-meter"><i style="width:98%"></i></div>
+          </div>
+        </div>
+        <div class="stream-row">
+          <div>
+            <strong lang="si">ලංකා_ට්‍රාන්ස්පෝට්_ඉන්වොයිසය.pdf</strong>
+            <span id="gc2Sub">Sinhala OCR Verified • 96.4% Extraction Confidence</span>
+          </div>
+          <div style="text-align:right;">
+            <span class="badge b-amber" id="gc2Tag">සිං → Finance</span>
+            <div class="conf-meter"><i style="width:96%;background:#F59E0B"></i></div>
+          </div>
+        </div>
+        <div class="stream-row">
+          <div>
+            <strong lang="ta">சுதர்சன்_சிவலிங்கம்_CV.pdf</strong>
+            <span id="gc3Sub">Tamil ATS Evaluated • 81% Role Qualification Match</span>
+          </div>
+          <div style="text-align:right;">
+            <span class="badge b-green" id="gc3Tag">தமிழ் → HR</span>
+            <div class="conf-meter"><i style="width:95%;background:#10B981"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-footer-metrics">
+      <div><strong id="m1Val" class="tabular">82% Faster</strong><span id="m1Sub">Document Turnaround</span></div>
+      <div><strong id="m2Val" class="tabular">LKR 1.48M</strong><span id="m2Sub">Duplicate Leakage Prevented</span></div>
+      <div><strong id="m3Val" class="tabular">100% Audit</strong><span id="m3Sub">Immutable Compliance Log</span></div>
+    </div>
+  </div>
+
+  <div class="login-form-side">
+    <div class="login-top-bar">
+      <div class="brand-lockup" style="color:var(--text);">
+        <div class="logo-mark" style="width:30px;height:30px;border-radius:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+        </div>
+        <div>
+          <strong style="font-size:13.5px;display:block;letter-spacing:-0.01em;">Lanka Textile Holdings (Pvt) Ltd</strong>
+          <span style="font-size:11px;color:var(--text-muted);">Enterprise Governance Portal</span>
+        </div>
+      </div>
+      <div class="segmented" role="group" aria-label="Interface Language">
+        <button type="button" class="seg-btn active" data-uilang="EN" onclick="setUiLang('EN')">EN</button>
+        <button type="button" class="seg-btn" data-uilang="SI" onclick="setUiLang('SI')" lang="si">සිංහල</button>
+        <button type="button" class="seg-btn" data-uilang="TA" onclick="setUiLang('TA')" lang="ta">தமிழ்</button>
+      </div>
+    </div>
+
+    <h2 id="loginHeading">Department Workspace Sign In</h2>
+    <p class="subtitle" id="loginSubtitle">Select your corporate department below — authorized staff and department approvers can sign in to process workflows.</p>
+
+    <span class="section-label" id="selectDeptLabel">1. Select Corporate Department</span>
+    <div class="dept-selector-grid" id="deptSelector"></div>
+
+    <div id="loginAlert" class="alert-banner"></div>
+
+    <form id="authForm">
+      <div class="two-field-row">
+        <div class="field-group">
+          <label id="staffNameLabel">Employee Name / Staff ID</label>
+          <input type="text" id="staffNameInput" class="input-box" value="Nimali Fernando" required>
+        </div>
+        <div class="field-group">
+          <label id="staffRoleLabel">Authorization Role</label>
+          <select id="staffRoleSelect" class="input-box">
+            <option value="Department Approver">Department Approver / Head</option>
+            <option value="Department Officer">Department Staff / Officer</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label id="emailLabel">Corporate Email Address</label>
+        <input type="email" id="loginEmail" class="input-box" value="nimali.hr@lankatextile.com" required>
+      </div>
+      <div class="field-group">
+        <label id="passLabel">Password</label>
+        <input type="password" id="loginPass" class="input-box" value="••••••••••••" required>
+      </div>
+      <button type="submit" class="btn-submit" id="signInBtn">Access Department Workspace</button>
+    </form>
+
+    <div class="quick-access-header" id="quickPreviewHeader">Instant Department Preview</div>
+    <div class="quick-role-grid" id="quickRoleGrid"></div>
+
+    <div class="admin-portal-bar">
+      <span id="adminPortalHint">Enterprise Governance & Cross-Department Workflow</span>
+      <button type="button" class="admin-portal-link" onclick="openAdminPortal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span id="adminPortalBtnText">System Admin Console</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. DEDICATED SYSTEM ADMIN CONSOLE LOGIN ==================== -->
+<div id="adminLoginScreen" class="admin-login-page">
+  <div class="admin-auth-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div class="admin-shield-badge">RESTRICTED • SYSTEM GOVERNANCE</div>
+      <div class="segmented" style="background:#18181B;border-color:#27272A;">
+        <button type="button" class="seg-btn active" data-uilang="EN" onclick="setUiLang('EN')">EN</button>
+        <button type="button" class="seg-btn" data-uilang="SI" onclick="setUiLang('SI')" lang="si">සිං</button>
+        <button type="button" class="seg-btn" data-uilang="TA" onclick="setUiLang('TA')" lang="ta">தமி</button>
+      </div>
+    </div>
+
+    <h2 id="adminLoginTitle">System Administration Console</h2>
+    <p id="adminLoginDesc">Restricted exclusively to authorized DocuMind Enterprise administrators to oversee cross-department document workflows, triage queues, and compliance audit trails.</p>
+
+    <div id="adminAlert" class="alert-banner"></div>
+
+    <form id="adminAuthForm">
+      <div class="field-group">
+        <label style="color:#D4D4D8;" id="memberIdLabel">Authorized Administrator ID</label>
+        <input type="text" id="adminMemberId" class="admin-input mono" value="PS/2022/152" placeholder="PS/2022/152" required>
+      </div>
+      <div class="field-group">
+        <label style="color:#D4D4D8;" id="adminPassLabel">Security Access Key</label>
+        <input type="password" id="adminPassInput" class="admin-input" value="••••••••••••" required>
+      </div>
+      <button type="submit" class="btn-submit" id="adminSignInBtn">Sign In to Admin Console</button>
+    </form>
+
+    <div style="margin-top:18px;">
+      <span class="section-label" style="color:#71717A;" id="authorizedMembersLabel">Authorized Project Administrators (One-Click)</span>
+      <div class="member-grid">
+        <button type="button" class="member-chip" onclick="loginProjectMember('PS/2022/152')">
+          <strong>PS/2022/152</strong>
+          <span>Tharindu Bandara</span>
+        </button>
+        <button type="button" class="member-chip" onclick="loginProjectMember('PS/2022/219')">
+          <strong>PS/2022/219</strong>
+          <span>Data & UI Lead</span>
+        </button>
+        <button type="button" class="member-chip" onclick="loginProjectMember('PS/2022/046')">
+          <strong>PS/2022/046</strong>
+          <span>DevOps & QA Lead</span>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="back-dept-btn" onclick="backToDeptLogin()" id="backToDeptBtn">← Return to Department Employee Sign In</button>
+  </div>
+</div>
+
+<!-- ==================== 3. EXECUTIVE CORPORATE WORKSPACE ==================== -->
+<div id="workspaceScreen" class="workspace">
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-brand">
+        <div class="brand-lockup">
+          <div class="logo-mark" style="width:28px;height:28px;border-radius:7px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div>
+            <span class="brand-title" style="font-size:15px;display:block;line-height:1.1;">DocuMind</span>
+            <span style="font-size:9.5px;color:#71717A;letter-spacing:0.06em;font-weight:700;">ENTERPRISE</span>
+          </div>
+        </div>
+        <div class="live-channels-pill"><span class="pulse-dot"></span> <span id="liveChannelsBadge">4 Live</span></div>
+      </div>
+
+      <div class="scope-card">
+        <small id="activeScopeSmall">Active Department Scope</small>
+        <strong id="sidebarDeptName">Human Resources (HR)</strong>
+        <select id="adminScopeSelect" class="scope-select" style="display:none;" onchange="changeAdminScope(this.value)"></select>
+      </div>
+
+      <ul class="nav-menu" id="navMenu"></ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="profile-row">
+        <div class="profile-info">
+          <div class="avatar-circle" id="profileInitials">NF</div>
+          <div style="min-width:0;">
+            <strong id="profileName">Nimali Fernando</strong>
+            <span id="profileRole">HR Manager</span>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="signOut()" id="signOutBtn">Sign Out</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="scrim" onclick="document.body.classList.remove('nav-open')"></div>
+  <main class="main-area" id="mainContent">
+    <div class="top-header">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:220px;">
+        <button class="menu-btn" aria-label="Open navigation" onclick="document.body.classList.toggle('nav-open')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div>
+          <div class="breadcrumb">
+            <span>DocuMind</span>
+            <span>/</span>
+            <span id="crumbDept">HR</span>
+            <span>/</span>
+            <span class="current" id="crumbView">Overview</span>
+          </div>
+          <h1 id="viewHeading">Executive Overview</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="cmd-trigger" onclick="openCmd()">
+          <span style="display:inline-flex;align-items:center;gap:7px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span id="cmdTriggerText">Quick search...</span>
+          </span>
+          <span class="kbd">⌘K</span>
+        </button>
+
+        <div class="segmented" role="group" aria-label="Interface Language">
+          <button type="button" class="seg-btn active" data-uilang="EN" onclick="setUiLang('EN')">EN</button>
+          <button type="button" class="seg-btn" data-uilang="SI" onclick="setUiLang('SI')" lang="si">සිංහල</button>
+          <button type="button" class="seg-btn" data-uilang="TA" onclick="setUiLang('TA')" lang="ta">தமிழ்</button>
+        </div>
+
+        <button class="btn btn-ghost" onclick="exportAuditCSV()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="exportBtnText">Export CSV</span>
+        </button>
+        <button class="btn btn-ghost" onclick="toggleTheme()" id="themeToggleBtn">Dark</button>
+      </div>
+    </div>
+
+    <div id="viewBody"></div>
+  </main>
+</div>
+
+<script>
+// ==================== EXECUTIVE TRILINGUAL DICTIONARY (EN / SI / TA) ====================
+const I18N = {
+  EN: {
+    heroEyebrow: "ISO-27001 Aligned • Trilingual (EN / සිං / தமி) • Zero-Duplicate Governance",
+    heroTitle: "Enterprise Document Intelligence & Automated Approval Governance.",
+    heroDesc: "Eliminate manual data entry, block duplicate vendor payments before disbursement, and route multi-language documents directly to authorized department queues.",
+    gc1Sub: "Corporate Email Ingestion • LKR 1,239,000.00", gc1Tag: "Routed → Finance",
+    gc2Sub: "Sinhala OCR Verified • 96.4% Extraction Confidence", gc2Tag: "සිං → Finance",
+    gc3Sub: "Tamil ATS Evaluated • 81% Role Qualification Match", gc3Tag: "தமிழ் → HR",
+    m1Val: "82% Faster", m1Sub: "Document Turnaround",
+    m2Val: "LKR 1.48M", m2Sub: "Duplicate Leakage Prevented",
+    m3Val: "100% Audit", m3Sub: "Immutable Compliance Log",
+    loginHeading: "Department Workspace Sign In",
+    loginSubtitle: "Select your corporate department below — authorized staff and department approvers can sign in to process workflows.",
+    selectDeptLabel: "1. Select Corporate Department",
+    staffNameLabel: "Employee Name / Staff ID",
+    staffRoleLabel: "Authorization Role",
+    emailLabel: "Corporate Email Address",
+    passLabel: "Password",
+    signInBtn: "Access Department Workspace",
+    quickPreviewHeader: "Instant Department Preview",
+    adminPortalHint: "Enterprise Governance & Cross-Department Workflow",
+    adminPortalBtnText: "System Admin Console",
+    adminLoginTitle: "System Administration Console",
+    adminLoginDesc: "Restricted exclusively to authorized DocuMind Enterprise administrators to oversee cross-department document workflows, triage queues, and compliance audit trails.",
+    memberIdLabel: "Authorized Administrator ID",
+    adminPassLabel: "Security Access Key",
+    adminSignInBtn: "Sign In to Admin Console",
+    authorizedMembersLabel: "Authorized Project Administrators (One-Click)",
+    backToDeptBtn: "← Return to Department Employee Sign In",
+    activeScopeSmall: "Active Department Scope",
+    liveChannelsBadge: "4 Live",
+    signOutBtn: "Sign Out",
+    cmdTriggerText: "Search or jump...",
+    exportBtnText: "Export CSV",
+    darkBtn: "Dark", lightBtn: "Light",
+    depts: {
+      ALL: "System Admin (All)", HR: "HR", FINANCE: "Finance",
+      PROCUREMENT: "Procurement", LEGAL: "Legal", OPERATIONS: "Operations", IT: "IT"
+    },
+    deptFull: {
+      ALL: "All Corporate Departments (System Admin)",
+      HR: "Human Resources (HR)",
+      FINANCE: "Finance & Accounting",
+      PROCUREMENT: "Procurement & Supply Chain",
+      LEGAL: "Legal & Regulatory Compliance",
+      OPERATIONS: "Operations & Logistics",
+      IT: "Information Technology (IT)"
+    },
+    roleSubs: {
+      HR: "CVs & Talent Screening", FINANCE: "Invoices & Approvals",
+      PROCUREMENT: "POs & Supplier Quotes", LEGAL: "Contracts & NDAs",
+      OPERATIONS: "Waybills & Logistics", IT: "Cloud & Software Licences"
+    },
+    nav: {
+      overview: "Executive Overview",
+      intake: "Upload & Intake",
+      hr: "Talent Screening",
+      approvals: "Financial Approvals",
+      studio: "Verification Studio",
+      workflow: "Cross-Dept Workflow",
+      triage: "Routing Queue",
+      recordsAll: "Enterprise Audit Log",
+      recordsDept: "Records & Audit"
+    },
+    workflow: {
+      title: "Cross-Department Workflow & Document Exchange",
+      sub: "End-to-end visibility of documents exchanged, routed, verified, and approved across all 6 departments",
+      kpiExchanged: "Total Cross-Dept Flows",
+      kpiActive: "Active Handoffs",
+      kpiCompleted: "Completed Workflows",
+      kpiBlocked: "Gatekeeper Intercepts",
+      filterLabel: "Filter by Department:",
+      allFlows: "All Flows"
+    },
+    overview: {
+      kpi1: "Active Documents", kpi1Foot: "+14.2% vs last month",
+      kpi2HR: "Shortlisted Talent", kpi2Other: "Auto-Classification Rate", kpi2Foot: "Direct department routing",
+      kpi3: "Awaiting Action", kpi3Foot: "Requires team sign-off",
+      kpi4: "Duplicates & Spam Blocked", kpi4Foot: "LKR 1.48M leakage prevented",
+      pipeTitle: "Automated Document Governance Pipeline", pipeBadge: "4 Channels Online",
+      s1Title: "Multi-Channel Intake", s1Desc: "Email Inbox, Shared Folder, Portal & API",
+      s2Title: "Smart Gatekeeper", s2Desc: "Blocks SHA-256 duplicates & unreadable spam",
+      s3Title: "Trilingual OCR & AI", s3Desc: "Reads English, සිංහල & தமிழ் with bounding boxes",
+      s4Title: "Isolated Delivery", s4Desc: "Routes directly to authorized department queue",
+      mixTitle: "Incoming Document Language Distribution", mixBadge: "Auto-detected at intake",
+      chartTitle: "Monthly Document Throughput (6 Months)",
+      feedTitle: "Recent Department Activity"
+    },
+    intake: {
+      title: "Document Upload & Multi-Channel Intake",
+      sub: "Upload local files or test live ingestion, automatic department routing, duplicate blocking, and spam rejection",
+      dropTitle: "Drop PDF, PNG, or JPG files here, or click to browse",
+      dropSub: "Automatically fingerprinted (SHA-256), read in EN/SI/TA, and routed to your department",
+      simLabel: "Simulate Corporate Intake Scenarios",
+      btnValidHR: "+ Incoming Resume (CV)", btnValidInv: "+ Incoming Document",
+      btnDup: "Simulate Duplicate File", btnSpam: "Simulate Unreadable / Spam",
+      btnSI: "Incoming Sinhala Doc", btnTA: "Incoming Tamil Doc",
+      channelsTitle: "Connected Enterprise Intake Channels",
+      ch1: "Corporate Email Inbox", ch2: "Shared Network Folder", ch3: "Web Portal Upload", ch4: "Partner Webhook API",
+      stConnected: "Connected", stWatching: "Watching", stActive: "Active", stOnline: "Online"
+    },
+    hr: {
+      title: "HR Talent Screening & Job Requirements",
+      sub: "Define required skills & qualifications per job role — CVs scoring ≥ 70% are shortlisted automatically",
+      vacanciesTitle: "Active Job Vacancies & Key Screening Criteria",
+      vacanciesSub: "Incoming resumes are scored against role requirements (Skills 50% • Experience 30% • Education 20%)",
+      addJobBtn: "+ Add New Job Role",
+      formTitle: "Create New Job Requirement Profile",
+      fRole: "Job Role Title *", fExp: "Minimum Experience *", fEdu: "Required Qualification *", fSkills: "Must-Have Key Skills (Comma-separated) *",
+      saveJobBtn: "Save Job Criteria", cancelBtn: "Cancel",
+      filterBtn: "Filter CVs", viewingBtn: "Viewing CVs", reqSkillsLabel: "Required Key Skills:",
+      cutoffTitle: "Automated Qualification Cutoff: 70% Match Score",
+      showAllBtn: "Show All Roles", shortlisted: "Shortlisted (≥70%)", archived: "Auto-Archived (<70%)",
+      schedBtn: "Schedule Interview", scheduledBtn: "Interview Scheduled", archivedBadge: "Auto-Archived"
+    },
+    approvals: {
+      title: "Financial Approvals & Authorization Matrix",
+      sub: "Automated multi-tier sign-off enforced by corporate expenditure policy",
+      t1Badge: "Under LKR 50,000", t1Title: "Tier 1: Single-Level Approval", t1Desc: "Department Manager sign-off only",
+      t2Badge: "LKR 50,000 – 500,000", t2Title: "Tier 2: Two-Level Approval", t2Desc: "Dept Manager → Finance Head",
+      t3Badge: "Over LKR 500,000", t3Title: "Tier 3: Executive Board Sign-Off", t3Desc: "Manager → Finance Head → Director",
+      approve: "Approve", reject: "Reject", inspect: "Inspect"
+    },
+    studio: {
+      title: "Verification Studio",
+      sub: "Hover over any extracted field on the right to highlight its exact coordinate on the source document",
+      docLangLabel: "Scanned document language",
+      extractedTitle: "Extracted Document Fields",
+      flaggedBadge: "1 Field Flagged",
+      fEntity: "Billed Entity", fDate: "Invoice Date", fTax: "Tax Amount (LKR)", fTotal: "Total Payable (LKR)",
+      acc99: "99% Conf.", acc98: "98% Conf.", acc78: "78% — Confirm",
+      confirmBtn: "Confirm & Lock Extracted Fields"
+    },
+    triage: {
+      title: "System Admin Routing Queue",
+      sub: "Unclassified documents waiting for manual department assignment, plus auto-rejected spam logs",
+      thDoc: "Document", thCh: "Channel", thRead: "OCR Conf.", thSt: "Status", thAssign: "Assign Department",
+      routePlaceholder: "Route to Department...", blockedMsg: "Blocked by Gatekeeper"
+    },
+    records: {
+      sub: "Tamper-proof audit trail of every ingested document, SHA-256 fingerprint, and operator action",
+      thDoc: "Document", thDept: "Department", thHash: "SHA-256 Fingerprint", thCh: "Channel", thSt: "Status", thAct: "Last Action",
+      docFilterLabel: "Document Language:"
+    },
+    status: {
+      "Pending Approval": "Pending Approval", "Approved": "Approved", "Rejected": "Rejected",
+      "Shortlisted": "Shortlisted", "Duplicate Blocked": "Duplicate Blocked", "In Review": "In Review",
+      "Verified": "Verified", "Needs Routing": "Needs Routing", "Auto-Rejected": "Auto-Rejected"
+    }
+  },
+
+  SI: {
+    heroEyebrow: "ISO-27001 ප්‍රමිතිය • ත්‍රෛභාෂා (EN / සිං / தமி) • අනුපිටපත් වැළැක්වීම",
+    heroTitle: "ආයතනික ලේඛන බුද්ධිය සහ ස්වයංක්‍රීය අනුමත කිරීමේ පද්ධතිය.",
+    heroDesc: "අතින් දත්ත ඇතුළත් කිරීම ඉවත් කර, එකම බිල්පත දෙවරක් ගෙවීම වළක්වා, සිංහල, දෙමළ සහ ඉංග්‍රීසි ලේඛන අදාළ දෙපාර්තමේන්තුවට සෘජුවම යොමු කරයි.",
+    gc1Sub: "විද්‍යුත් තැපෑලෙන් ලැබුණි • රු. 1,239,000.00", gc1Tag: "යොමු කළා → මූල්‍ය",
+    gc2Sub: "සිංහල OCR තහවුරුයි • 96.4% නිරවද්‍යතාව", gc2Tag: "සිං → මූල්‍ය",
+    gc3Sub: "දෙමළ ATS ඇගයීම • 81% සුදුසුකම් ගැළපීම", gc3Tag: "தமிழ் → HR",
+    m1Val: "82% වේගවත්", m1Sub: "ලේඛන සැකසීමේ කාලය",
+    m2Val: "රු. 1.48M", m2Sub: "අනවශ්‍ය ගෙවීම් ඉතිරිය",
+    m3Val: "100% විගණන", m3Sub: "වෙනස් කළ නොහැකි වාර්තා",
+    loginHeading: "දෙපාර්තමේන්තු වැඩබිමට පිවිසෙන්න",
+    loginSubtitle: "ඔබේ දෙපාර්තමේන්තුව තෝරා පිවිසෙන්න — අදාළ අංශයේ ඕනෑම නිලධාරියෙකුට තම රාජකාරි සිදු කළ හැක.",
+    selectDeptLabel: "1. ආයතනික දෙපාර්තමේන්තුව තෝරන්න",
+    staffNameLabel: "සේවක නම / සේවක අංකය",
+    staffRoleLabel: "බලයලත් තනතුර",
+    emailLabel: "ආයතනික විද්‍යුත් තැපෑල",
+    passLabel: "මුරපදය (Password)",
+    signInBtn: "දෙපාර්තමේන්තු වැඩබිමට පිවිසෙන්න",
+    quickPreviewHeader: "ඉක්මන් දෙපාර්තමේන්තු පිවිසුම",
+    adminPortalHint: "පද්ධති පරිපාලනය සහ සමස්ත Workflow නිරීක්ෂණය",
+    adminPortalBtnText: "System Admin පිවිසුම",
+    adminLoginTitle: "පද්ධති පරිපාලන පුවරුව (System Admin)",
+    adminLoginDesc: "DocuMind Enterprise ව්‍යාපෘති පරිපාලකයින්ට පමණක් සීමා වූ පිවිසුමකි. සියලුම දෙපාර්තමේන්තු අතර ලේඛන හුවමාරුව මෙතැනින් පරීක්ෂා කළ හැක.",
+    memberIdLabel: "බලයලත් පරිපාලක අංකය",
+    adminPassLabel: "ආරක්ෂක ප්‍රවේශ මුරපදය",
+    adminSignInBtn: "Admin පුවරුවට පිවිසෙන්න",
+    authorizedMembersLabel: "බලයලත් ව්‍යාපෘති පරිපාලකයින් (එක් ක්ලික් පිවිසුම)",
+    backToDeptBtn: "← දෙපාර්තමේන්තු සේවක පිවිසුම වෙත ආපසු යන්න",
+    activeScopeSmall: "සක්‍රීය දෙපාර්තමේන්තු සීමාව",
+    liveChannelsBadge: "4 සක්‍රීයයි",
+    signOutBtn: "ඉවත් වන්න",
+    cmdTriggerText: "ලේඛන හෝ විධාන සොයන්න...",
+    exportBtnText: "වාර්තාව (CSV)",
+    darkBtn: "අඳුරු", lightBtn: "ආලෝක",
+    depts: {
+      ALL: "ප්‍රධාන පරිපාලක (සියල්ල)", HR: "මානව සම්පත්", FINANCE: "මූල්‍ය අංශය",
+      PROCUREMENT: "ප්‍රසම්පාදන", LEGAL: "නීති අංශය", OPERATIONS: "මෙහෙයුම්", IT: "තොරතුරු තාක්ෂණ"
+    },
+    deptFull: {
+      ALL: "සියලුම ආයතනික දෙපාර්තමේන්තු (System Admin)",
+      HR: "මානව සම්පත් අංශය (HR)",
+      FINANCE: "මූල්‍ය සහ ගිණුම් අංශය",
+      PROCUREMENT: "ප්‍රසම්පාදන සහ සැපයුම් අංශය",
+      LEGAL: "නීති සහ නියාමන අංශය",
+      OPERATIONS: "මෙහෙයුම් සහ ප්‍රවාහන අංශය",
+      IT: "තොරතුරු තාක්ෂණ අංශය (IT)"
+    },
+    roleSubs: {
+      HR: "CV පෙරීම සහ බඳවා ගැනීම්", FINANCE: "බිල්පත් සහ මූල්‍ය අනුමැතිය",
+      PROCUREMENT: "ඇණවුම් සහ සැපයුම්කරුවන්", LEGAL: "ගිවිසුම් සහ නීති ලේඛන",
+      OPERATIONS: "ප්‍රවාහන සහ මෙහෙයුම්", IT: "තාක්ෂණික බලපත්‍ර සහ බිල්පත්"
+    },
+    nav: {
+      overview: "විධායක ප්‍රධාන පුවරුව",
+      intake: "ලේඛන උඩුගත කිරීම",
+      hr: "අයදුම්පත් පෙරීම (ATS)",
+      approvals: "මූල්‍ය අනුමත කිරීම්",
+      studio: "දත්ත සත්‍යාපන මැදිරිය",
+      workflow: "Workflow (ලේඛන හුවමාරුව)",
+      triage: "යොමු කිරීමේ පෝලිම",
+      recordsAll: "සමස්ත විගණන වාර්තා",
+      recordsDept: "ලේඛන සහ විගණන සටහන්"
+    },
+    workflow: {
+      title: "සමස්ත Workflow සහ දෙපාර්තමේන්තු අතර ලේඛන හුවමාරුව",
+      sub: "සියලුම දෙපාර්තමේන්තු 6 තුළ ලේඛන ලැබුණු ආකාරය සහ හුවමාරු වූ පියවර සජීවීව",
+      kpiExchanged: "මුළු ලේඛන හුවමාරු",
+      kpiActive: "ක්‍රියාත්මක වෙමින් පවතින",
+      kpiCompleted: "සම්පූර්ණ වූ ක්‍රියාවලි",
+      kpiBlocked: "පෙරහන අවහිර කළ ගණන",
+      filterLabel: "දෙපාර්තමේන්තුව අනුව:",
+      allFlows: "සියල්ල"
+    },
+    overview: {
+      kpi1: "සක්‍රීය ලේඛන", kpi1Foot: "+14.2% පසුගිය මාසයට වඩා",
+      kpi2HR: "තෝරාගත් අයදුම්කරුවන්", kpi2Other: "ස්වයංක්‍රීය වර්ගීකරණය", kpi2Foot: "අදාළ අංශයට සෘජු යොමුව",
+      kpi3: "ක්‍රියාමාර්ග අවශ්‍ය ලේඛන", kpi3Foot: "නිලධාරී අවධානය අවශ්‍යයි",
+      kpi4: "වැළැක්වූ අනුපිටපත් / Spam", kpi4Foot: "රු. 1.48M මූල්‍ය පාඩු වැළැක්වීය",
+      pipeTitle: "ස්වයංක්‍රීය ලේඛන පාලන ක්‍රියාවලිය", pipeBadge: "මාර්ග 4ම සක්‍රීයයි",
+      s1Title: "බහු-මාර්ග ලබා ගැනීම", s1Desc: "Email, Shared Folder, Web Portal සහ API",
+      s2Title: "බුද්ධිමත් පෙරහන", s2Desc: "SHA-256 අනුපිටපත් සහ Spam ඉවත් කරයි",
+      s3Title: "ත්‍රෛභාෂා OCR කියවීම", s3Desc: "සිංහල, දෙමළ සහ ඉංග්‍රීසි අකුරු හඳුනාගනී",
+      s4Title: "අදාළ අංශයට යොමුව", s4Desc: "නිවැරදි දෙපාර්තමේන්තුවට පමණක් පෙන්වයි",
+      mixTitle: "ලැබෙන ලේඛනවල භාෂා අනුපාතය", mixBadge: "භාෂාව ස්වයංක්‍රීයව හඳුනාගනී",
+      chartTitle: "මාසික ලේඛන ප්‍රමාණය (පසුගිය මාස 6)",
+      feedTitle: "මෑතකාලීන ක්‍රියාකාරකම්"
+    },
+    intake: {
+      title: "ලේඛන උඩුගත කිරීම සහ ලබා ගැනීම",
+      sub: "ලේඛන ඇතුළත් කිරීම, ස්වයංක්‍රීය වර්ගීකරණය, අනුපිටපත් අවහිර කිරීම සහ Spam ප්‍රතික්ෂේප කිරීම පරීක්ෂා කරන්න",
+      dropTitle: "PDF, PNG, හෝ JPG ගොනු මෙතැනට ඇද දමන්න (හෝ ක්ලික් කරන්න)",
+      dropSub: "සිංහල, දෙමළ හෝ ඉංග්‍රීසි ලේඛන කියවා අදාළ අංශයට ස්වයංක්‍රීයව යොමු කෙරේ",
+      simLabel: "සජීවී පරීක්ෂණ අවස්ථා (Simulate)",
+      btnValidHR: "+ අලුත් CV එකක් එවන්න", btnValidInv: "+ අලුත් ලේඛනයක් එවන්න",
+      btnDup: "අනුපිටපත් ගොනුවක් පරීක්ෂා කරන්න", btnSpam: "නොගැළපෙන / Spam ගොනුවක්",
+      btnSI: "සිංහල ලේඛනයක් එවන්න", btnTA: "දෙමළ ලේඛනයක් එවන්න",
+      channelsTitle: "සම්බන්ධිත ආයතනික ලේඛන මාර්ග",
+      ch1: "ආයතනික විද්‍යුත් තැපෑල (Email)", ch2: "පොදු ජාල ෆෝල්ඩරය (Shared Folder)", ch3: "වෙබ් ද්වාරය (Web Portal)", ch4: "බාහිර API සබැඳිය",
+      stConnected: "සම්බන්ධයි", stWatching: "පරීක්ෂා කරමින්", stActive: "සක්‍රීයයි", stOnline: "සබැඳිව ඇත"
+    },
+    hr: {
+      title: "HR අයදුම්පත් පෙරීම සහ රැකියා සුදුසුකම්",
+      sub: "එක් එක් තනතුරට අදාළ සුදුසුකම් ඇතුළත් කරන්න — 70% ට වැඩි CVs ස්වයංක්‍රීයව තෝරා ගැනේ",
+      vacanciesTitle: "විවෘත රැකියා ඇබෑර්තු සහ මූලික සුදුසුකම්",
+      vacanciesSub: "ලැබෙන CVs මෙම සුදුසුකම් සමඟ සසඳා ලකුණු ලබා දේ (කුසලතා 50% • පළපුරුද්ද 30% • අධ්‍යාපනය 20%)",
+      addJobBtn: "+ නව රැකියා තනතුරක් එක් කරන්න",
+      formTitle: "නව රැකියා සුදුසුකම් පැතිකඩක් සාදන්න",
+      fRole: "රැකියා තනතුර *", fExp: "අවම පළපුරුද්ද *", fEdu: "අධ්‍යාපන සුදුසුකම *", fSkills: "අත්‍යවශ්‍ය කුසලතා (කොමාවකින් වෙන් කරන්න) *",
+      saveJobBtn: "සුරකින්න", cancelBtn: "අවලංගු කරන්න",
+      filterBtn: "CVs පෙරන්න", viewingBtn: "තෝරාගත් CVs", reqSkillsLabel: "අවශ්‍ය කුසලතා:",
+      cutoffTitle: "ස්වයංක්‍රීය සුදුසුකම් සීමාව: 70% ගැළපීම",
+      showAllBtn: "සියලුම තනතුරු", shortlisted: "තෝරාගත් (≥70%)", archived: "ඉවත් කළ (<70%)",
+      schedBtn: "සම්මුඛ පරීක්ෂණ වෙන් කරන්න", scheduledBtn: "වෙන් කර ඇත", archivedBadge: "ස්වයංක්‍රීයව ඉවත් කළා"
+    },
+    approvals: {
+      title: "මූල්‍ය අනුමත කිරීම් සහ බලතල ව්‍යුහය",
+      sub: "ආයතනික වියදම් ප්‍රතිපත්තියට අනුව ස්වයංක්‍රීය බහු-මට්ටමේ අනුමැතිය",
+      t1Badge: "රු. 50,000 ට අඩු", t1Title: "Tier 1: තනි මට්ටමේ අනුමැතිය", t1Desc: "දෙපාර්තමේන්තු කළමනාකරුගේ අනුමැතිය පමණි",
+      t2Badge: "රු. 50,000 – 500,000", t2Title: "Tier 2: ද්විත්ව මට්ටමේ අනුමැතිය", t2Desc: "කළමනාකරු → මූල්‍ය ප්‍රධානී",
+      t3Badge: "රු. 500,000 ට වැඩි", t3Title: "Tier 3: විධායක මණ්ඩල අනුමැතිය", t3Desc: "කළමනාකරු → මූල්‍ය ප්‍රධානී → අධ්‍යක්ෂ",
+      approve: "අනුමත කරන්න", reject: "ප්‍රතික්ෂේප කරන්න", inspect: "පරීක්ෂා කරන්න"
+    },
+    studio: {
+      title: "දත්ත සත්‍යාපන මැදිරිය",
+      sub: "දකුණු පස ඇති දත්ත මතට Mouse එක ගෙන ගිය විට මුල් ලේඛනයේ අදාළ ස්ථානය පෙන්වයි",
+      docLangLabel: "ලේඛනයේ භාෂාව",
+      extractedTitle: "ලේඛනයෙන් කියවාගත් දත්ත",
+      flaggedBadge: "1 දත්තයක් පරීක්ෂා කළ යුතුයි",
+      fEntity: "බිල්පත් ලබන ආයතනය", fDate: "ඉන්වොයිස් දිනය", fTax: "බදු මුදල (රු.)", fTotal: "ගෙවිය යුතු මුළු මුදල (රු.)",
+      acc99: "99% නිවැරදියි", acc98: "98% නිවැරදියි", acc78: "78% — තහවුරු කරන්න",
+      confirmBtn: "දත්ත තහවුරු කර අනුමැතියට යවන්න"
+    },
+    triage: {
+      title: "පරිපාලක යොමු කිරීමේ පෝලිම",
+      sub: "දෙපාර්තමේන්තුව හඳුනාගත නොහැකි ලේඛන අදාළ අංශයට යොමු කිරීම සහ Spam වාර්තා",
+      thDoc: "ලේඛනය", thCh: "මාර්ගය", thRead: "පැහැදිලි බව", thSt: "තත්ත්වය", thAssign: "අංශය තෝරන්න",
+      routePlaceholder: "දෙපාර්තමේන්තුවට යොමු කරන්න...", blockedMsg: "පෙරහන මඟින් අවහිර කළා"
+    },
+    records: {
+      sub: "සියලුම ලේඛන, ඩිජිටල් ඇඟිලි සලකුණු සහ පරිශීලක ක්‍රියාකාරකම්වල විගණන ඉතිහාසය",
+      thDoc: "ලේඛනය", thDept: "දෙපාර්තමේන්තුව", thHash: "SHA-256 සලකුණ", thCh: "ලැබුණු මාර්ගය", thSt: "තත්ත්වය", thAct: "අවසන් ක්‍රියාව",
+      docFilterLabel: "ලේඛන භාෂාව:"
+    },
+    status: {
+      "Pending Approval": "අනුමැතියට යොමු කර ඇත", "Approved": "අනුමතයි", "Rejected": "ප්‍රතික්ෂේපිතයි",
+      "Shortlisted": "තෝරාගෙන ඇත", "Duplicate Blocked": "අනුපිටපත අවහිර කළා", "In Review": "පරීක්ෂා කරමින්",
+      "Verified": "තහවුරු කළා", "Needs Routing": "යොමු කිරීම අවශ්‍යයි", "Auto-Rejected": "ස්වයංක්‍රීයව ඉවත් කළා"
+    }
+  },
+
+  TA: {
+    heroEyebrow: "ISO-27001 தரம் • மும்மொழி (EN / සිං / தமி) • நகல் தடுப்பு பாதுகாப்பு",
+    heroTitle: "நிறுவன ஆவண நுண்ணறிவு & தானியங்கி ஒப்புதல் ஆளுமை.",
+    heroDesc: "கைமுறை தரவு உள்ளீட்டை நீக்கி, ஒரே விலைப்பட்டியலுக்கு இருமுறை பணம் செலுத்துவதைத் தடுத்து, தமிழ், சிங்களம் மற்றும் ஆங்கில ஆவணங்களை உரிய துறைக்கு நேரடியாக அனுப்புகிறது.",
+    gc1Sub: "மின்னஞ்சல் மூலம் பெறப்பட்டது • ரூ. 1,239,000.00", gc1Tag: "அனுப்பப்பட்டது → நிதி",
+    gc2Sub: "சிங்களம் OCR சரிபார்க்கப்பட்டது • 96.4% துல்லியம்", gc2Tag: "සිං → நிதி",
+    gc3Sub: "தமிழ் ATS மதிப்பீடு • 81% தகுதி பொருத்தம்", gc3Tag: "தமிழ் → HR",
+    m1Val: "82% வேகம்", m1Sub: "ஆவண செயலாக்க நேரம்",
+    m2Val: "ரூ. 1.48M", m2Sub: "தேவையற்ற செலவு சேமிப்பு",
+    m3Val: "100% தணிக்கை", m3Sub: "மாற்ற முடியாத பதிவுகள்",
+    loginHeading: "துறை பணியிட உள்நுழைவு",
+    loginSubtitle: "உங்கள் துறையைத் தேர்ந்தெடுத்து உள்நுழையவும் — அந்தத் துறையின் எந்தவொரு ஊழியரும் தங்கள் பணிகளைச் செய்யலாம்.",
+    selectDeptLabel: "1. நிறுவனத் துறையைத் தேர்ந்தெடுக்கவும்",
+    staffNameLabel: "ஊழியர் பெயர் / அடையாள எண்",
+    staffRoleLabel: "அங்கீகாரப் பதவி",
+    emailLabel: "நிறுவன மின்னஞ்சல் முகவரி",
+    passLabel: "கடவுச்சொல் (Password)",
+    signInBtn: "துறை பணியிடத்தில் உள்நுழையவும்",
+    quickPreviewHeader: "விரைவான துறை அணுகல்",
+    adminPortalHint: "நிறுவன ஆளுமை & துறைகளுக்கு இடையிலான Workflow",
+    adminPortalBtnText: "System Admin பணியகம்",
+    adminLoginTitle: "கணினி நிர்வாகப் பணியகம் (System Admin)",
+    adminLoginDesc: "DocuMind Enterprise நிர்வாகிகளுக்கு மட்டுமேயான பிரத்யேக உள்நுழைவு. அனைத்து துறைகளுக்கு இடையிலான ஆவணப் பரிமாற்றங்களை இங்கே காணலாம்.",
+    memberIdLabel: "அங்கீகரிக்கப்பட்ட நிர்வாகி எண்",
+    adminPassLabel: "பாதுகாப்பு அணுகல் கடவுச்சொல்",
+    adminSignInBtn: "Admin பணியகத்தில் உள்நுழையவும்",
+    authorizedMembersLabel: "அங்கீகரிக்கப்பட்ட திட்ட நிர்வாகிகள் (ஒரே கிளிக்)",
+    backToDeptBtn: "← துறை ஊழியர் உள்நுழைவுக்குத் திரும்பு",
+    activeScopeSmall: "செயலில் உள்ள துறை வரம்பு",
+    liveChannelsBadge: "4 நேரலை",
+    signOutBtn: "வெளியேறு",
+    cmdTriggerText: "ஆவணங்கள் அல்லது கட்டளைகளைத் தேடு...",
+    exportBtnText: "அறிக்கை (CSV)",
+    darkBtn: "இருள்", lightBtn: "ஒளி",
+    depts: {
+      ALL: "கணினி நிர்வாகி (அனைத்தும்)", HR: "மனித வளம்", FINANCE: "நிதித் துறை",
+      PROCUREMENT: "கொள்முதல்", LEGAL: "சட்டத் துறை", OPERATIONS: "செயல்பாடுகள்", IT: "தகவல் தொழில்நுட்பம்"
+    },
+    deptFull: {
+      ALL: "அனைத்து நிறுவனத் துறைகளும் (System Admin)",
+      HR: "மனித வளத் துறை (HR)",
+      FINANCE: "நிதி மற்றும் கணக்கியல் துறை",
+      PROCUREMENT: "கொள்முதல் மற்றும் விநியோகச் சங்கிலி",
+      LEGAL: "சட்டம் மற்றும் ஒழுங்குமுறை இணக்கம்",
+      OPERATIONS: "செயல்பாடுகள் மற்றும் தளவாடங்கள்",
+      IT: "தகவல் தொழில்நுட்பத் துறை (IT)"
+    },
+    roleSubs: {
+      HR: "CV தேர்வு மற்றும் நேர்காணல்", FINANCE: "விலைப்பட்டியல் ஒப்புதல்கள்",
+      PROCUREMENT: "கொள்முதல் ஆணைகள்", LEGAL: "ஒப்பந்தங்கள் & சட்ட ஆவணங்கள்",
+      OPERATIONS: "சரக்கு & செயல்பாடுகள்", IT: "மென்பொருள் உரிமங்கள்"
+    },
+    nav: {
+      overview: "நிர்வாக மேலோட்டம்",
+      intake: "பதிவேற்றம் & வரவு",
+      hr: "விண்ணப்பத் தேர்வு (ATS)",
+      approvals: "நிதி ஒப்புதல்கள்",
+      studio: "சரிபார்ப்பு அரங்கம்",
+      workflow: "Workflow (பணிப்பாய்வு)",
+      triage: "வழிப்படுத்தல் வரிசை",
+      recordsAll: "நிறுவன தணிக்கை பதிவுகள்",
+      recordsDept: "பதிவுகள் & தணிக்கை"
+    },
+    workflow: {
+      title: "துறைகளுக்கு இடையிலான Workflow & ஆவணப் பரிமாற்றம்",
+      sub: "6 துறைகளிலும் ஆவணங்கள் பெறப்பட்ட விதம் மற்றும் பரிமாற்றம் செய்யப்பட்ட நிலைகளின் நேரலை பார்வை",
+      kpiExchanged: "மொத்த ஆவணப் பரிமாற்றங்கள்",
+      kpiActive: "செயலில் உள்ள பரிமாற்றங்கள்",
+      kpiCompleted: "முடிவடைந்த செயல்முறைகள்",
+      kpiBlocked: "வடிகட்டியால் தடுக்கப்பட்டவை",
+      filterLabel: "துறை வாரியாக:",
+      allFlows: "அனைத்தும்"
+    },
+    overview: {
+      kpi1: "செயலில் உள்ள ஆவணங்கள்", kpi1Foot: "+14.2% கடந்த மாதத்தை விட",
+      kpi2HR: "தேர்ந்தெடுக்கப்பட்டவர்கள்", kpi2Other: "தானியங்கி வகைப்படுத்தல்", kpi2Foot: "சரியான துறைக்கு அனுப்பப்பட்டது",
+      kpi3: "நடவடிக்கை தேவைப்படுபவை", kpi3Foot: "குழுவின் ஒப்புதல் தேவை",
+      kpi4: "தடுக்கப்பட்ட நகல்கள் / Spam", kpi4Foot: "ரூ. 1.48M இழப்பு தடுக்கப்பட்டது",
+      pipeTitle: "தானியங்கி ஆவண ஆளுமை ஓட்டம்", pipeBadge: "4 வழிகளும் செயலில் உள்ளன",
+      s1Title: "பல-வழி வரவு", s1Desc: "மின்னஞ்சல், பகிரப்பட்ட கோப்புறை, இணையம் & API",
+      s2Title: "நுண்ணறிவு வடிகட்டி", s2Desc: "SHA-256 நகல்கள் மற்றும் Spam-ஐ தடுக்கிறது",
+      s3Title: "மும்மொழி OCR & AI", s3Desc: "தமிழ், சிங்களம் & ஆங்கிலம் வாசித்து துறையை அறியும்",
+      s4Title: "பாதுகாப்பான விநியோகம்", s4Desc: "உரிய துறைக்கு மட்டும் நேரடியாக அனுப்பும்",
+      mixTitle: "வரும் ஆவணங்களின் மொழி விகிதம்", mixBadge: "மொழி தானாக கண்டறியப்படும்",
+      chartTitle: "மாதாந்திர ஆவண அளவு (கடந்த 6 மாதங்கள்)",
+      feedTitle: "சமீபத்திய துறை செயல்பாடுகள்"
+    },
+    intake: {
+      title: "ஆவண பதிவேற்றம் & பல-வழி வரவு",
+      sub: "ஆவண பதிவேற்றம், தானியங்கி துறை வழிப்படுத்தல், நகல் தடுப்பு மற்றும் Spam நிராகரிப்பை சோதிக்கவும்",
+      dropTitle: "PDF, PNG, அல்லது JPG கோப்புகளை இங்கே இழுத்து விடவும் (அல்லது கிளிக் செய்க)",
+      dropSub: "தமிழ், சிங்களம் அல்லது ஆங்கில ஆவணங்கள் வாசிக்கப்பட்டு உரிய துறைக்கு அனுப்பப்படும்",
+      simLabel: "நேரலை சோதனை நிகழ்வுகள் (Simulate)",
+      btnValidHR: "+ புதிய CV அனுப்பவும்", btnValidInv: "+ புதிய ஆவணம் அனுப்பவும்",
+      btnDup: "நகல் கோப்பை சோதிக்கவும்", btnSpam: "படிக்க முடியாத / Spam கோப்பு",
+      btnSI: "சிங்கள ஆவணம் அனுப்பவும்", btnTA: "தமிழ் ஆவணம் அனுப்பவும்",
+      channelsTitle: "இணைக்கப்பட்ட நிறுவன வரவு வழிகள்",
+      ch1: "நிறுவன மின்னஞ்சல் (Email)", ch2: "பகிரப்பட்ட கோப்புறை (Folder)", ch3: "இணைய பதிவேற்றம் (Portal)", ch4: "வெளிப்புற API இணைப்பு",
+      stConnected: "இணைக்கப்பட்டது", stWatching: "கண்காணிக்கிறது", stActive: "செயலில்", stOnline: "இணையத்தில்"
+    },
+    hr: {
+      title: "HR விண்ணப்பத் தேர்வு & வேலை தகுதிகள்",
+      sub: "ஒவ்வொரு பதவிக்கும் தேவையான திறன்களை உள்ளிடவும் — 70% க்கு மேல் பொருந்தும் CVs தானாக தேர்ந்தெடுக்கப்படும்",
+      vacanciesTitle: "தற்போதைய வேலை வாய்ப்புகள் & முக்கிய தகுதிகள்",
+      vacanciesSub: "வரும் CVs இந்த தகுதிகளுடன் ஒப்பிடப்பட்டு மதிப்பெண் வழங்கப்படும் (திறன்கள் 50% • அனுபவம் 30% • கல்வி 20%)",
+      addJobBtn: "+ புதிய பதவியை சேர்க்கவும்",
+      formTitle: "புதிய வேலை தகுதி விவரத்தை உருவாக்கவும்",
+      fRole: "பதவியின் பெயர் *", fExp: "குறைந்தபட்ச அனுபவம் *", fEdu: "கல்வித் தகுதி *", fSkills: "அவசியமான திறன்கள் (கமாவுடன் பிரிக்கவும்) *",
+      saveJobBtn: "சேமி", cancelBtn: "ரத்து செய்",
+      filterBtn: "CVs வடிகட்டு", viewingBtn: "தேர்ந்தெடுத்த CVs", reqSkillsLabel: "தேவையான திறன்கள்:",
+      cutoffTitle: "தானியங்கி தகுதி வரம்பு: 70% பொருத்தம்",
+      showAllBtn: "அனைத்து பதவிகளும்", shortlisted: "தேர்ந்தெடுக்கப்பட்டவை (≥70%)", archived: "நிராகரிக்கப்பட்டவை (<70%)",
+      schedBtn: "நேர்காணல் ஒதுக்கு", scheduledBtn: "ஒதுக்கப்பட்டது", archivedBadge: "தானாக ஒதுக்கப்பட்டது"
+    },
+    approvals: {
+      title: "நிதி ஒப்புதல்கள் & அங்கீகார அமைப்பு",
+      sub: "நிறுவன செலவுக் கொள்கைக்கு ஏற்ப தானியங்கி பல-நிலை ஒப்புதல்",
+      t1Badge: "ரூ. 50,000 க்கு கீழ்", t1Title: "Tier 1: ஒரு-நிலை ஒப்புதல்", t1Desc: "துறை மேலாளர் ஒப்புதல் மட்டும் போதுமானது",
+      t2Badge: "ரூ. 50,000 – 500,000", t2Title: "Tier 2: இரு-நிலை ஒப்புதல்", t2Desc: "துறை மேலாளர் → நிதித் தலைவர்",
+      t3Badge: "ரூ. 500,000 க்கு மேல்", t3Title: "Tier 3: நிர்வாகக் குழு ஒப்புதல்", t3Desc: "மேலாளர் → நிதித் தலைவர் → இயக்குனர்",
+      approve: "ஒப்புதல் அளி", reject: "நிராகரி", inspect: "ஆய்வு"
+    },
+    studio: {
+      title: "சரிபார்ப்பு அரங்கம்",
+      sub: "வலதுபுறம் உள்ள தரவுகளின் மீது Mouse-ஐ வைத்தால் அசல் ஆவணத்தில் உரிய இடம் காட்டப்படும்",
+      docLangLabel: "ஆவணத்தின் மொழி",
+      extractedTitle: "ஆவணத்திலிருந்து எடுக்கப்பட்ட தரவுகள்",
+      flaggedBadge: "1 தரவு சரிபார்க்கப்பட வேண்டும்",
+      fEntity: "நிறுவனத்தின் பெயர்", fDate: "விலைப்பட்டியல் தேதி", fTax: "வரித் தொகை (ரூ.)", fTotal: "செலுத்த வேண்டிய மொத்தத் தொகை (ரூ.)",
+      acc99: "99% துல்லியம்", acc98: "98% துல்லியம்", acc78: "78% — உறுதிப்படுத்தவும்",
+      confirmBtn: "தரவுகளை உறுதிப்படுத்தி ஒப்புதலுக்கு அனுப்பு"
+    },
+    triage: {
+      title: "நிர்வாக வழிப்படுத்தல் வரிசை",
+      sub: "துறை அடையாளம் காண முடியாத ஆவணங்களை உரிய துறைக்கு அனுப்புதல் மற்றும் Spam பதிவுகள்",
+      thDoc: "ஆவணம்", thCh: "வழி", thRead: "தெளிவு", thSt: "நிலை", thAssign: "துறையைத் தேர்ந்தெடு",
+      routePlaceholder: "துறைக்கு அனுப்பு...", blockedMsg: "வடிகட்டியால் தடுக்கப்பட்டது"
+    },
+    records: {
+      sub: "அனைத்து ஆவணங்கள், டிஜිටல் கைரேகைகள் மற்றும் பயனர் செயல்பாடுகளின் தணிக்கை வரலாறு",
+      thDoc: "ஆவணம்", thDept: "துறை", thHash: "SHA-256 கைரேகை", thCh: "வரவு வழி", thSt: "நிலை", thAct: "கடைசி செயல்பாடு",
+      docFilterLabel: "ஆவண மொழி:"
+    },
+    status: {
+      "Pending Approval": "ஒப்புதலுக்காக காத்திருக்கிறது", "Approved": "ஒப்புதல் அளிக்கப்பட்டது", "Rejected": "நிராகரிக்கப்பட்டது",
+      "Shortlisted": "தேர்ந்தெடுக்கப்பட்டது", "Duplicate Blocked": "நகல் தடுக்கப்பட்டது", "In Review": "பரிசீலனையில்",
+      "Verified": "சரிபார்க்கப்பட்டது", "Needs Routing": "வழிப்படுத்தல் தேவை", "Auto-Rejected": "தானாக நிராகரிக்கப்பட்டது"
+    }
+  }
+};
+
+// ==================== STATE & DIRECTORIES ====================
+let uiLang = "EN";
+let docLangFilter = "ALL";
+let studioLang = "EN";
+let chosenLoginDept = "HR";
+let loggedUser = null;
+let currentScope = "HR";
+let currentTab = "overview";
+let selectedJobFilter = "ALL";
+let workflowDeptFilter = "ALL";
+let studioLocked = false;
+
+const T = () => I18N[uiLang];
+
+const DEPT_DEFAULTS = {
+  HR:          { name: "Nimali Fernando",  initials: "NF", email: "nimali.hr@lankatextile.com",       dept: "HR" },
+  FINANCE:     { name: "Rohan Jayasuriya", initials: "RJ", email: "rohan.fin@lankatextile.com",       dept: "FINANCE" },
+  PROCUREMENT: { name: "Kasun Perera",     initials: "KP", email: "kasun.proc@lankatextile.com",      dept: "PROCUREMENT" },
+  LEGAL:       { name: "Dilrukshi Silva",  initials: "DS", email: "dilrukshi.legal@lankatextile.com", dept: "LEGAL" },
+  OPERATIONS:  { name: "Chaminda Bandara", initials: "CB", email: "chaminda.ops@lankatextile.com",    dept: "OPERATIONS" },
+  IT:          { name: "Hasini Dias",      initials: "HD", email: "hasini.it@lankatextile.com",       dept: "IT" }
+};
+
+const PROJECT_MEMBERS = {
+  "PS/2022/152": { id: "PS/2022/152", name: "Tharindu Bandara", initials: "TB", role: "Lead Architect (System Admin)", email: "ps2022152@stu.kln.ac.lk" },
+  "PS/2022/219": { id: "PS/2022/219", name: "PS/2022/219",      initials: "219", role: "Data & UI Lead (System Admin)", email: "ps2022219@stu.kln.ac.lk" },
+  "PS/2022/046": { id: "PS/2022/046", name: "PS/2022/046",      initials: "046", role: "DevOps & QA Lead (System Admin)", email: "ps2022046@stu.kln.ac.lk" }
+};
+
+let DOCS = [
+  { id: "DOC-4101", title: "ලංකා_ට්‍රාන්ස්පෝට්_ඉන්වොයිසය.pdf", dept: "FINANCE", channel: "Corporate Inbox", hash: "c41e77a09f1d...2b9d", value: "LKR 215,000", stage: 1, stages: ["Dept Manager", "Finance Head"], status: "Pending Approval", accuracy: 96, time: "12 mins ago", actor: "Auto-Gatekeeper", lang: "SI" },
+  { id: "DOC-4102", title: "யாழ்_கடல்_உணவு_விலைப்பட்டியல்.pdf", dept: "FINANCE", channel: "Partner API", hash: "7ad0e3154b82...a41c", value: "LKR 98,500", stage: 1, stages: ["Dept Manager", "Finance Head"], status: "Pending Approval", accuracy: 94, time: "40 mins ago", actor: "Auto-Gatekeeper", lang: "TA" },
+  { id: "DOC-4103", title: "සුනිල්_ජයසිංහ_CV.pdf", dept: "HR", channel: "Web Portal", hash: "2f90bd4411c9...e712", value: "88% Match", stage: 1, stages: ["Auto-Screened", "HR Interview"], status: "Shortlisted", accuracy: 95, time: "1 hr ago", actor: "Nimali Fernando", lang: "SI" },
+  { id: "DOC-4104", title: "சுதர்சன்_சிவலிங்கம்_CV.pdf", dept: "HR", channel: "Corporate Inbox", hash: "b6c81d0988a4...30fe", value: "81% Match", stage: 1, stages: ["Auto-Screened", "HR Interview"], status: "Shortlisted", accuracy: 93, time: "2 hrs ago", actor: "Nimali Fernando", lang: "TA" },
+  { id: "DOC-2041", title: "Apex_Logistics_INV-2041.pdf", dept: "FINANCE", channel: "Corporate Inbox", hash: "a3f9c812e401...c71e", value: "LKR 1,239,000", stage: 2, stages: ["Dept Manager", "Finance Head", "Board Director"], status: "Pending Approval", accuracy: 98, time: "10 mins ago", actor: "Rohan Jayasuriya", lang: "EN" },
+  { id: "DOC-8832", title: "CloudScale_Q4_Billing.pdf", dept: "FINANCE", channel: "Partner API", hash: "5be2109a33f7...09d4", value: "LKR 340,000", stage: 1, stages: ["Dept Manager", "Finance Head"], status: "Approved", accuracy: 99, time: "42 mins ago", actor: "Rohan Jayasuriya", lang: "EN" },
+  { id: "DOC-3101", title: "Dilani_Weerasinghe_CV.pdf", dept: "HR", channel: "Corporate Inbox", hash: "d81c44b019e2...77ab", value: "92% Match", stage: 1, stages: ["Auto-Screened", "HR Interview"], status: "Shortlisted", accuracy: 98, time: "1 hr ago", actor: "Nimali Fernando", lang: "EN" },
+  { id: "DOC-5513", title: "Ceylon_Packaging_PO-7710.png", dept: "PROCUREMENT", channel: "Shared Folder", hash: "4071b3ff8810...992c", value: "LKR 186,400", stage: 0, stages: ["Gatekeeper Block"], status: "Duplicate Blocked", accuracy: 97, time: "4 hrs ago", actor: "Auto-Gatekeeper", lang: "EN" },
+  { id: "DOC-5514", title: "Lanka_Yarn_Supplier_PO.pdf", dept: "PROCUREMENT", channel: "Corporate Inbox", hash: "31ef992055d1...12ab", value: "LKR 620,000", stage: 1, stages: ["Procurement Lead", "Finance"], status: "Pending Approval", accuracy: 94, time: "5 hrs ago", actor: "Kasun Perera", lang: "EN" },
+  { id: "DOC-4105", title: "බද්ධ_ගිවිසුම_සහතිකය.pdf", dept: "LEGAL", channel: "Shared Folder", hash: "e0173a5c72b4...9d28", value: "Lease Deed", stage: 1, stages: ["Legal Review", "Sign-Off"], status: "In Review", accuracy: 92, time: "3 hrs ago", actor: "Dilrukshi Silva", lang: "SI" },
+  { id: "DOC-4106", title: "கொழும்பு_சரக்கு_ரசீது.jpg", dept: "OPERATIONS", channel: "Shared Folder", hash: "58ab2e6190f3...c003", value: "Waybill #91", stage: 1, stages: ["Ops Verification"], status: "Verified", accuracy: 91, time: "Yesterday", actor: "Chaminda Bandara", lang: "TA" },
+  { id: "DOC-8109", title: "AWS_Enterprise_Renewal.pdf", dept: "IT", channel: "Corporate Inbox", hash: "62bc810f31a9...442e", value: "LKR 490,000", stage: 1, stages: ["IT Lead", "Finance Head"], status: "Approved", accuracy: 99, time: "Yesterday", actor: "Hasini Dias", lang: "EN" },
+  { id: "DOC-9001", title: "Scanned_Letter_Unclear.pdf", dept: "UNASSIGNED", channel: "Corporate Inbox", hash: "19aa881204c8...70fe", value: "Needs Routing", stage: 0, stages: ["Admin Triage"], status: "Needs Routing", accuracy: 64, time: "25 mins ago", actor: "Auto-Gatekeeper", lang: "SI" },
+  { id: "DOC-9002", title: "External_Promo_Brochure.pdf", dept: "REJECTED", channel: "Corporate Inbox", hash: "00ff112399e1...99ab", value: "Out of Scope", stage: 0, stages: ["Auto-Rejected"], status: "Auto-Rejected", accuracy: 22, time: "1 hr ago", actor: "Auto-Gatekeeper", lang: "EN" }
+];
+
+let WORKFLOW_LOGS = [
+  {
+    wfId: "WF-904", docId: "DOC-2041", docTitle: "Apex_Logistics_INV-2041.pdf", lang: "EN",
+    source: "Corporate Inbox", fromDept: "OPERATIONS", toDept: "FINANCE",
+    summary: "Waybill verified by Operations → Routed to Finance Executive Board (LKR 1,239,000)",
+    status: "Active Handoff", updated: "10 mins ago",
+    steps: [
+      { title: "1. Email Intake", desc: "Received via IMAP Inbox", state: "done" },
+      { title: "2. Gatekeeper & OCR", desc: "SHA-256 Unique • 98% OCR", state: "done" },
+      { title: "3. Operations Check", desc: "Verified by Chaminda B.", state: "done" },
+      { title: "4. Finance Board", desc: "Awaiting Director Sign-off", state: "active" }
+    ]
+  },
+  {
+    wfId: "WF-903", docId: "DOC-5514", docTitle: "Lanka_Yarn_Supplier_PO.pdf", lang: "EN",
+    source: "Corporate Inbox", fromDept: "PROCUREMENT", toDept: "FINANCE",
+    summary: "PO approved by Procurement Lead (Kasun Perera) → Transferred to Finance Head for payment release",
+    status: "Active Handoff", updated: "38 mins ago",
+    steps: [
+      { title: "1. Supplier Email", desc: "Auto-captured attachment", state: "done" },
+      { title: "2. Procurement Review", desc: "Approved by Kasun P.", state: "done" },
+      { title: "3. Finance Handoff", desc: "Queued for Finance Head", state: "active" },
+      { title: "4. Audit Archive", desc: "Pending settlement", state: "" }
+    ]
+  },
+  {
+    wfId: "WF-902", docId: "DOC-4103", docTitle: "සුනිල්_ජයසිංහ_CV.pdf", lang: "SI",
+    source: "Web Portal", fromDept: "HR", toDept: "IT",
+    summary: "Sinhala CV scored 88% in HR ATS → Shortlisted & shared with IT Lead for technical interview",
+    status: "Completed", updated: "1 hr ago",
+    steps: [
+      { title: "1. Career Portal", desc: "Uploaded by candidate", state: "done" },
+      { title: "2. Sinhala OCR + ATS", desc: "88% Match (≥70% cutoff)", state: "done" },
+      { title: "3. HR Shortlist", desc: "Confirmed by Nimali F.", state: "done" },
+      { title: "4. IT Panel Handoff", desc: "Interview scheduled", state: "done" }
+    ]
+  },
+  {
+    wfId: "WF-901", docId: "DOC-8109", docTitle: "AWS_Enterprise_Renewal.pdf", lang: "EN",
+    source: "Corporate Inbox", fromDept: "IT", toDept: "FINANCE",
+    summary: "Cloud renewal verified by IT Lead (Hasini Dias) → Approved by Finance Head (LKR 490,000)",
+    status: "Completed", updated: "Yesterday",
+    steps: [
+      { title: "1. Vendor Billing", desc: "Auto-ingested PDF", state: "done" },
+      { title: "2. IT Verification", desc: "Confirmed by Hasini D.", state: "done" },
+      { title: "3. Finance Approval", desc: "Approved by Rohan J.", state: "done" },
+      { title: "4. Ledger Settled", desc: "Immutable audit sealed", state: "done" }
+    ]
+  },
+  {
+    wfId: "WF-900", docId: "DOC-4105", docTitle: "බද්ධ_ගිවිසුම_සහතිකය.pdf", lang: "SI",
+    source: "Shared Folder", fromDept: "LEGAL", toDept: "PROCUREMENT",
+    summary: "Sinhala lease deed reviewed by Legal Counsel → Sent to Procurement for vendor onboarding",
+    status: "Active Handoff", updated: "3 hrs ago",
+    steps: [
+      { title: "1. Shared NAS Folder", desc: "Auto-detected scan", state: "done" },
+      { title: "2. Sinhala OCR", desc: "92% extraction accuracy", state: "done" },
+      { title: "3. Legal Clause Check", desc: "In review by Dilrukshi S.", state: "active" },
+      { title: "4. Procurement Link", desc: "Pending legal sign-off", state: "" }
+    ]
+  }
+];
+
+let JOB_ROLES = [
+  { id: "JOB-01", title: "Senior Backend Engineer", minExp: "3+ Years", education: "BSc in Computer Science / Software Engineering", keywords: ["Java 21", "Spring Boot", "Microservices", "MongoDB", "Docker", "AWS"] },
+  { id: "JOB-02", title: "Enterprise Data Analyst", minExp: "2+ Years", education: "BSc in Statistics / Data Science", keywords: ["SQL", "Power BI", "Python", "Statistics", "Tableau"] }
+];
+
+let CANDIDATES = [
+  { name: "Dilani Weerasinghe", role: "Senior Backend Engineer", exp: "5 yrs", edu: "BSc Computer Science", score: 92, matched: ["Java 21", "Spring Boot", "Microservices", "AWS"], missing: ["Docker"], lang: "EN", scheduled: false },
+  { name: "සුනිල් ජයසිංහ", role: "Senior Backend Engineer", exp: "3 yrs", edu: "BSc Computer Science", score: 88, matched: ["Java 21", "Spring Boot", "Docker", "AWS"], missing: ["Microservices"], lang: "SI", scheduled: false },
+  { name: "Kavindu Rajapaksa", role: "Enterprise Data Analyst", exp: "4 yrs", edu: "BSc Statistics", score: 84, matched: ["SQL", "Power BI", "Python", "Statistics"], missing: ["Tableau"], lang: "EN", scheduled: false },
+  { name: "சுதர்சன் சிவலிங்கம்", role: "Enterprise Data Analyst", exp: "3 yrs", edu: "BSc Statistics", score: 81, matched: ["SQL", "Python", "Statistics", "Power BI"], missing: ["Tableau"], lang: "TA", scheduled: false },
+  { name: "Tharushi Gunasekara", role: "Enterprise Data Analyst", exp: "1 yr", edu: "Diploma in IT", score: 54, matched: ["SQL"], missing: ["Power BI", "Python", "Statistics"], lang: "EN", scheduled: false },
+  { name: "Sahan Mendis", role: "Senior Backend Engineer", exp: "2 yrs", edu: "HND Computing", score: 41, matched: ["Docker"], missing: ["Java 21", "Spring Boot", "MongoDB"], lang: "EN", scheduled: false }
+];
+
+const LANG_META = {
+  EN: { b: "EN", c: "lang-en", n: "English", conf: 99, col: "#2563EB" },
+  SI: { b: "සිං", c: "lang-si", n: "සිංහල", conf: 96, col: "#F59E0B" },
+  TA: { b: "தமி", c: "lang-ta", n: "தமிழ்", conf: 95, col: "#10B981" }
+};
+const langBadge = d => {
+  const l = LANG_META[d.lang];
+  return l ? `<span class="lang-tag ${l.c}">${l.b}</span>` : "";
+};
+
+const STUDIO_T = {
+  EN: { inv: "INVOICE #AL-2041", issued: "Issued:", billed: "Billed To:", svc: "Service Description", amt: "Amount (LKR)", l1: "Container Freight — Colombo to Jaffna (12 Trips)", l2: "Bonded Warehousing Q4 2026", l3: "Customs Documentation & Handling", vat: "VAT (18%)", total: "Total Invoice Payable" },
+  SI: { inv: "ඉන්වොයිසය #AL-2041", issued: "නිකුත් කළ දිනය:", billed: "බිල්පත් ලැබෙන්නේ:", svc: "සේවා විස්තරය", amt: "මුදල (රු.)", l1: "බහාලුම් භාණ්ඩ පරිවහනය — කොළඹ සිට යාපනය (ගමන් 12)", l2: "බැඳුම් ගබඩා කිරීම — 2026 සිව්වන කාර්තුව", l3: "රේගු ලේඛන සහ හසුරුවීම", vat: "එකතු කළ අගය මත බද්ද (18%)", total: "ගෙවිය යුතු මුළු මුදල" },
+  TA: { inv: "விலைப்பட்டியல் #AL-2041", issued: "வழங்கிய தேதி:", billed: "பில் பெறுபவர்:", svc: "சேவை விளக்கம்", amt: "தொகை (ரூ.)", l1: "கொள்கலன் சரக்கு — கொழும்பு முதல் யாழ்ப்பாணம் வரை (12 பயணங்கள்)", l2: "பிணைக் களஞ்சியம் — 2026 நான்காம் காலாண்டு", l3: "சுங்க ஆவணங்கள் மற்றும் கையாளுதல்", vat: "பெறுமதி சேர் வரி (18%)", total: "செலுத்த வேண்டிய மொத்தத் தொகை" }
+};
+
+const DEPT_SVG = {
+  HR: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  FINANCE: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+  PROCUREMENT: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
+  LEGAL: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  OPERATIONS: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+  IT: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>'
+};
+
+// ==================== GLOBAL UI LANGUAGE SWITCHER ====================
+function setUiLang(lang) {
+  uiLang = lang;
+  studioLang = lang;
+  document.documentElement.lang = lang.toLowerCase();
+  document.body.classList.remove("lang-en", "lang-si", "lang-ta");
+  document.body.classList.add("lang-" + lang.toLowerCase());
+
+  document.querySelectorAll(".seg-btn[data-uilang]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.uilang === lang);
+  });
+
+  renderLoginTexts();
+  renderAdminLoginTexts();
+  if (loggedUser) {
+    renderWorkspaceChrome();
+    buildNavigation();
+    renderActiveView();
+  }
+}
+
+function renderLoginTexts() {
+  const t = T();
+  document.getElementById("heroEyebrow").textContent = t.heroEyebrow;
+  document.getElementById("heroTitle").textContent = t.heroTitle;
+  document.getElementById("heroDesc").textContent = t.heroDesc;
+  document.getElementById("gc1Sub").textContent = t.gc1Sub;
+  document.getElementById("gc1Tag").textContent = t.gc1Tag;
+  document.getElementById("gc2Sub").textContent = t.gc2Sub;
+  document.getElementById("gc2Tag").textContent = t.gc2Tag;
+  document.getElementById("gc3Sub").textContent = t.gc3Sub;
+  document.getElementById("gc3Tag").textContent = t.gc3Tag;
+  document.getElementById("m1Val").textContent = t.m1Val;
+  document.getElementById("m1Sub").textContent = t.m1Sub;
+  document.getElementById("m2Val").textContent = t.m2Val;
+  document.getElementById("m2Sub").textContent = t.m2Sub;
+  document.getElementById("m3Val").textContent = t.m3Val;
+  document.getElementById("m3Sub").textContent = t.m3Sub;
+  document.getElementById("loginHeading").textContent = t.loginHeading;
+  document.getElementById("loginSubtitle").textContent = t.loginSubtitle;
+  document.getElementById("selectDeptLabel").textContent = t.selectDeptLabel;
+  document.getElementById("staffNameLabel").textContent = t.staffNameLabel;
+  document.getElementById("staffRoleLabel").textContent = t.staffRoleLabel;
+  document.getElementById("emailLabel").textContent = t.emailLabel;
+  document.getElementById("passLabel").textContent = t.passLabel;
+  document.getElementById("signInBtn").textContent = t.signInBtn;
+  document.getElementById("quickPreviewHeader").textContent = t.quickPreviewHeader;
+  document.getElementById("adminPortalHint").textContent = t.adminPortalHint;
+  document.getElementById("adminPortalBtnText").textContent = t.adminPortalBtnText;
+
+  const keys = Object.keys(DEPT_SVG);
+  document.getElementById("deptSelector").innerHTML = keys.map(k => `
+    <div class="dept-tile ${chosenLoginDept === k ? 'active' : ''}" data-dept="${k}" onclick="selectLoginDept('${k}')">
+      <div class="d-ico">${DEPT_SVG[k]}</div>
+      <span class="name">${t.depts[k]}</span>
+    </div>
+  `).join("");
+
+  document.getElementById("quickRoleGrid").innerHTML = keys.map(k => `
+    <button type="button" class="role-chip" onclick="quickDeptLogin('${k}')">
+      <strong>${t.depts[k]}</strong>
+      <span>${t.roleSubs[k]}</span>
+    </button>
+  `).join("");
+}
+
+function renderAdminLoginTexts() {
+  const t = T();
+  document.getElementById("adminLoginTitle").textContent = t.adminLoginTitle;
+  document.getElementById("adminLoginDesc").textContent = t.adminLoginDesc;
+  document.getElementById("memberIdLabel").textContent = t.memberIdLabel;
+  document.getElementById("adminPassLabel").textContent = t.adminPassLabel;
+  document.getElementById("adminSignInBtn").textContent = t.adminSignInBtn;
+  document.getElementById("authorizedMembersLabel").textContent = t.authorizedMembersLabel;
+  document.getElementById("backToDeptBtn").textContent = t.backToDeptBtn;
+}
+
+function selectLoginDept(deptKey) {
+  chosenLoginDept = deptKey;
+  const def = DEPT_DEFAULTS[deptKey];
+  document.getElementById("staffNameInput").value = def.name;
+  document.getElementById("loginEmail").value = def.email;
+  document.getElementById("loginAlert").style.display = "none";
+  renderLoginTexts();
+}
+
+// ==================== CLIPBOARD & TOAST HELPERS ====================
+function copyText(text, label = "Copied") {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast(`${label}: ${text}`);
+  } catch (e) {
+    showToast("Copy failed", "!");
+  }
+  document.body.removeChild(ta);
+}
+
+function showToast(msg, icon = "✓") {
+  const container = document.getElementById("toastContainer");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `<span style="color:#10B981;font-weight:700;">${icon}</span><span>${msg}</span>`;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.2s"; setTimeout(() => el.remove(), 220); }, 3200);
+}
+
+// ==================== COMMAND PALETTE (⌘K) ====================
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (loggedUser) {
+      const modal = document.getElementById("cmdPalette");
+      modal.classList.contains("open") ? closeCmd() : openCmd();
+    }
+  } else if (e.key === "Escape") {
+    closeCmd();
+    closeInspector();
+  }
+});
+
+function openCmd() {
+  const modal = document.getElementById("cmdPalette");
+  modal.classList.add("open");
+  const input = document.getElementById("cmdSearchInput");
+  input.value = "";
+  renderCmdResults();
+  setTimeout(() => input.focus(), 40);
+}
+
+function closeCmd() {
+  document.getElementById("cmdPalette").classList.remove("open");
+}
+
+function renderCmdResults() {
+  const q = (document.getElementById("cmdSearchInput")?.value || "").toLowerCase();
+  const t = T();
+  const list = document.getElementById("cmdResultsList");
+
+  const actions = [
+    { label: `Go to ${t.nav.overview}`, tag: "Navigation", fn: () => { switchTab("overview"); closeCmd(); } },
+    { label: `Go to ${t.nav.intake}`, tag: "Navigation", fn: () => { switchTab("intake"); closeCmd(); } },
+    { label: `Go to ${t.nav.studio}`, tag: "Navigation", fn: () => { switchTab("studio"); closeCmd(); } },
+    { label: "Export Current Scope Audit CSV", tag: "Action", fn: () => { exportAuditCSV(); closeCmd(); } },
+    { label: "Toggle Dark / Light Theme", tag: "Preference", fn: () => { toggleTheme(); closeCmd(); } },
+    { label: "Switch Language: English (EN)", tag: "Language", fn: () => { setUiLang("EN"); closeCmd(); } },
+    { label: "Switch Language: සිංහල (SI)", tag: "Language", fn: () => { setUiLang("SI"); closeCmd(); } },
+    { label: "Switch Language: தமிழ் (TA)", tag: "Language", fn: () => { setUiLang("TA"); closeCmd(); } }
+  ].filter(a => !q || a.label.toLowerCase().includes(q) || a.tag.toLowerCase().includes(q));
+
+  const matchingDocs = DOCS.filter(d => {
+    const scopeOk = currentScope === "ALL" ? d.dept !== "REJECTED" : d.dept === currentScope;
+    return scopeOk && (!q || d.title.toLowerCase().includes(q) || d.id.toLowerCase().includes(q) || d.actor.toLowerCase().includes(q));
+  }).slice(0, 6);
+
+  window._cmdActions = actions;
+
+  list.innerHTML = `
+    ${actions.length ? `<div class="cmd-group-label">Quick Actions & Navigation</div>` : ""}
+    ${actions.map((a, idx) => `
+      <div class="cmd-item" onclick="window._cmdActions[${idx}].fn()">
+        <span>${a.label}</span>
+        <span class="badge b-neutral">${a.tag}</span>
+      </div>
+    `).join("")}
+    ${matchingDocs.length ? `<div class="cmd-group-label">Documents (${matchingDocs.length})</div>` : ""}
+    ${matchingDocs.map(d => `
+      <div class="cmd-item" onclick="closeCmd(); openInspector('${d.id}')">
+        <span><strong>${d.title}</strong>${langBadge(d)} <span style="color:var(--text-muted);font-size:11.5px;">• ${d.value}</span></span>
+        <span class="badge ${badgeFor(d.status)}">${trStatus(d.status)}</span>
+      </div>
+    `).join("")}
+    ${!actions.length && !matchingDocs.length ? `<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:13px;">No matching commands or documents found.</div>` : ""}
+  `;
+}
+
+// ==================== SLIDE-OVER DOCUMENT INSPECTOR DRAWER ====================
+function openInspector(docId) {
+  const doc = DOCS.find(d => d.id === docId);
+  if (!doc) return;
+  const t = T();
+  const lm = LANG_META[doc.lang] || LANG_META.EN;
+
+  document.getElementById("inspectorContent").innerHTML = `
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+        <div>
+          <span class="mono" style="font-size:11.5px;color:var(--primary);font-weight:600;">${doc.id}</span>
+          <h3 style="font-size:16px;font-weight:700;margin-top:2px;word-break:break-word;">${doc.title}${langBadge(doc)}</h3>
+        </div>
+        <button class="btn btn-ghost" style="padding:4px 9px;" onclick="closeInspector()">✕</button>
+      </div>
+
+      <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;">
+        <span class="badge ${badgeFor(doc.status)}">${trStatus(doc.status)}</span>
+        <span style="font-size:12px;color:var(--text-muted);">${doc.time}</span>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-cell">
+          <small>Department</small>
+          <strong>${t.depts[doc.dept] || doc.dept}</strong>
+        </div>
+        <div class="meta-cell">
+          <small>Value / Score</small>
+          <strong class="tabular">${doc.value}</strong>
+        </div>
+        <div class="meta-cell">
+          <small>Intake Channel</small>
+          <strong>${doc.channel}</strong>
+        </div>
+        <div class="meta-cell">
+          <small>OCR Confidence (${lm.n})</small>
+          <strong class="tabular">${doc.accuracy}%</strong>
+        </div>
+      </div>
+
+      <div class="meta-cell" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <small>SHA-256 Digital Fingerprint</small>
+          <button type="button" class="seg-btn" style="font-size:10.5px;" onclick="copyText('${doc.hash}', 'SHA-256 Copied')">Copy Hash</button>
+        </div>
+        <strong class="mono" style="font-size:12px;margin-top:4px;color:var(--text-secondary);">${doc.hash}</strong>
+      </div>
+
+      <span class="section-label">Governance Audit Trail</span>
+      <div style="display:grid;gap:10px;border-left:2px solid var(--border);margin-left:8px;padding-left:14px;margin-top:8px;">
+        <div>
+          <strong style="font-size:12.5px;display:block;">Ingested via ${doc.channel}</strong>
+          <span style="font-size:11.5px;color:var(--text-muted);">Fingerprinted & verified unique by Auto-Gatekeeper</span>
+        </div>
+        <div>
+          <strong style="font-size:12.5px;display:block;">Trilingual OCR & Classification (${lm.n})</strong>
+          <span style="font-size:11.5px;color:var(--text-muted);">Extracted at ${doc.accuracy}% confidence → Routed to ${t.depts[doc.dept] || doc.dept}</span>
+        </div>
+        <div>
+          <strong style="font-size:12.5px;display:block;">Last Updated by ${doc.actor}</strong>
+          <span style="font-size:11.5px;color:var(--text-muted);">Status: ${trStatus(doc.status)} (${doc.time})</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding-top:16px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;">
+      ${doc.status === "Pending Approval" ? `
+        <button class="btn btn-emerald" style="flex:1;" onclick="handleDecision('${doc.id}','Approved'); openInspector('${doc.id}')">${t.approvals.approve}</button>
+        <button class="btn btn-rose-soft" style="flex:1;" onclick="handleDecision('${doc.id}','Rejected'); openInspector('${doc.id}')">${t.approvals.reject}</button>
+      ` : ""}
+      <button class="btn btn-primary" style="flex:1;" onclick="closeInspector(); switchTab('studio')">Open in Verification Studio</button>
+    </div>
+  `;
+
+  document.getElementById("inspectorDrawer").classList.add("open");
+}
+
+function closeInspector() {
+  document.getElementById("inspectorDrawer").classList.remove("open");
+}
+
+// ==================== DEPARTMENT EMPLOYEE AUTH ====================
+document.getElementById("authForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const staffName = document.getElementById("staffNameInput").value.trim();
+  const staffRole = document.getElementById("staffRoleSelect").value;
+  const email = document.getElementById("loginEmail").value.trim();
+  const alertBox = document.getElementById("loginAlert");
+
+  if (!staffName || !email) {
+    alertBox.textContent = "Please enter your name and corporate email address.";
+    alertBox.style.display = "block";
+    return;
+  }
+
+  const initials = staffName.split(" ").map(p => p[0]).join("").substring(0, 2).toUpperCase() || "DP";
+  launchWorkspace({
+    name: staffName,
+    initials,
+    roleLabel: `${T().depts[chosenLoginDept]} • ${staffRole}`,
+    dept: chosenLoginDept,
+    isSystemAdmin: false
+  });
+});
+
+function quickDeptLogin(deptKey) {
+  const def = DEPT_DEFAULTS[deptKey];
+  launchWorkspace({
+    name: def.name,
+    initials: def.initials,
+    roleLabel: `${T().depts[deptKey]} • Approver`,
+    dept: deptKey,
+    isSystemAdmin: false
+  });
+}
+
+// ==================== SEPARATE SYSTEM ADMIN PORTAL ====================
+function openAdminPortal() {
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("adminLoginScreen").style.display = "flex";
+  document.getElementById("adminAlert").style.display = "none";
+}
+
+function backToDeptLogin() {
+  document.getElementById("adminLoginScreen").style.display = "none";
+  document.getElementById("loginScreen").style.display = "flex";
+}
+
+document.getElementById("adminAuthForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const rawId = document.getElementById("adminMemberId").value.trim().toUpperCase();
+  const member = PROJECT_MEMBERS[rawId];
+  const alertBox = document.getElementById("adminAlert");
+
+  if (!member) {
+    alertBox.textContent = "Access Denied: Only authorized project administrators (PS/2022/152, PS/2022/219, PS/2022/046) can access the System Admin Console.";
+    alertBox.style.display = "block";
+    return;
+  }
+  loginProjectMember(rawId);
+});
+
+function loginProjectMember(memberId) {
+  const member = PROJECT_MEMBERS[memberId];
+  if (!member) return;
+  launchWorkspace({
+    name: `${member.name} (${member.id})`,
+    initials: member.initials,
+    roleLabel: member.role,
+    dept: "ALL",
+    isSystemAdmin: true
+  });
+}
+
+// ==================== WORKSPACE LAUNCH & NAVIGATION ====================
+function launchWorkspace(user) {
+  loggedUser = user;
+  currentScope = user.dept;
+  currentTab = "overview";
+
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("adminLoginScreen").style.display = "none";
+  document.getElementById("workspaceScreen").style.display = "flex";
+
+  renderWorkspaceChrome();
+  buildNavigation();
+  renderActiveView();
+  showToast(`Signed in as ${user.name}`);
+}
+
+function renderWorkspaceChrome() {
+  const t = T();
+  document.getElementById("profileInitials").textContent = loggedUser.initials;
+  document.getElementById("profileName").textContent = loggedUser.name;
+  document.getElementById("profileRole").textContent = loggedUser.roleLabel;
+  document.getElementById("activeScopeSmall").textContent = t.activeScopeSmall;
+  document.getElementById("liveChannelsBadge").textContent = t.liveChannelsBadge;
+  document.getElementById("signOutBtn").textContent = t.signOutBtn;
+  document.getElementById("cmdTriggerText").textContent = t.cmdTriggerText;
+  document.getElementById("exportBtnText").textContent = t.exportBtnText;
+  document.getElementById("sidebarDeptName").textContent = t.deptFull[currentScope];
+  document.getElementById("crumbDept").textContent = t.depts[currentScope];
+
+  const isDark = document.body.classList.contains("dark-mode");
+  document.getElementById("themeToggleBtn").textContent = isDark ? `☀ ${t.lightBtn}` : `☾ ${t.darkBtn}`;
+
+  const adminSelect = document.getElementById("adminScopeSelect");
+  if (loggedUser.isSystemAdmin) {
+    adminSelect.style.display = "block";
+    adminSelect.innerHTML = Object.keys(t.deptFull).map(k =>
+      `<option value="${k}" ${currentScope === k ? 'selected' : ''}>${t.deptFull[k]}</option>`
+    ).join("");
+  } else {
+    adminSelect.style.display = "none";
+  }
+}
+
+function changeAdminScope(scope) {
+  currentScope = scope;
+  renderWorkspaceChrome();
+  buildNavigation();
+  renderActiveView();
+}
+
+function signOut() {
+  const wasAdmin = loggedUser?.isSystemAdmin;
+  loggedUser = null;
+  document.getElementById("workspaceScreen").style.display = "none";
+  if (wasAdmin) {
+    document.getElementById("adminLoginScreen").style.display = "flex";
+  } else {
+    document.getElementById("loginScreen").style.display = "flex";
+  }
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("dark-mode");
+  if (loggedUser) renderWorkspaceChrome();
+}
+
+function exportAuditCSV() {
+  const docs = filteredDocs();
+  const rows = [
+    ["Document_ID", "Title", "Department", "Language", "Channel", "SHA256_Hash", "Value_Or_Score", "Status", "Last_Actor"],
+    ...docs.map(d => [d.id, d.title, d.dept, d.lang, d.channel, d.hash, d.value, d.status, d.actor])
+  ];
+  const csvContent = "data:text/csv;charset=utf-8," + rows.map(r => r.join(",")).join("\n");
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", `DocuMind_${currentScope}_Audit_Report.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  showToast(`Exported DocuMind_${currentScope}_Audit_Report.csv`);
+}
+
+const _i = d => `<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  overview: _i('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
+  intake: _i('<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'),
+  hr: _i('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 11l1.8 1.8L22 9.5"/>'),
+  approvals: _i('<path d="M12 3 4 6v6c0 4.5 3.2 7.7 8 9 4.8-1.3 8-4.5 8-9V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'),
+  studio: _i('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><circle cx="11.5" cy="14" r="2.5"/><path d="m13.5 16 2 2"/>'),
+  workflow: _i('<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.3 7.2 10.6 15.8M16.7 7.2 13.4 15.8M7.5 6h9"/>'),
+  triage: _i('<path d="M4 6h16M7 12h10M10 18h4"/>'),
+  records: _i('<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>')
+};
+
+function buildNavigation() {
+  const t = T();
+  const items = [
+    { id: "overview", icon: ICON.overview, label: t.nav.overview },
+    { id: "intake",   icon: ICON.intake,   label: t.nav.intake }
+  ];
+
+  if (currentScope === "ALL" || currentScope === "HR") {
+    items.push({ id: "hr", icon: ICON.hr, label: t.nav.hr, badge: CANDIDATES.filter(c => c.score >= 70).length });
+  }
+  if (currentScope === "ALL" || currentScope === "FINANCE") {
+    const pendingFin = DOCS.filter(d => d.dept === "FINANCE" && d.status === "Pending Approval").length;
+    items.push({ id: "approvals", icon: ICON.approvals, label: t.nav.approvals, badge: pendingFin });
+  }
+
+  items.push({ id: "studio", icon: ICON.studio, label: t.nav.studio, badge: studioLocked ? 0 : 1 });
+
+  if (loggedUser.isSystemAdmin) {
+    items.push({ id: "workflow", icon: ICON.workflow, label: t.nav.workflow, badge: WORKFLOW_LOGS.length });
+    const unassignedCount = DOCS.filter(d => d.dept === "UNASSIGNED").length;
+    items.push({ id: "triage", icon: ICON.triage, label: t.nav.triage, badge: unassignedCount });
+  }
+
+  const recLabel = currentScope === "ALL" ? t.nav.recordsAll : t.nav.recordsDept;
+  items.push({ id: "records", icon: ICON.records, label: recLabel });
+
+  if (!items.some(i => i.id === currentTab)) currentTab = "overview";
+
+  document.getElementById("navMenu").innerHTML = items.map(item => `
+    <li class="nav-btn ${item.id === currentTab ? 'active' : ''}" onclick="switchTab('${item.id}')">
+      <span class="nav-left"><span>${item.icon}</span><span>${item.label}</span></span>
+      ${item.badge !== undefined && item.badge > 0 ? `<span class="count-badge">${item.badge}</span>` : ''}
+    </li>
+  `).join("");
+}
+
+function switchTab(id) {
+  document.body.classList.remove("nav-open");
+  currentTab = id;
+  buildNavigation();
+  renderActiveView();
+}
+
+function setDocLangFilter(l) { docLangFilter = l; renderActiveView(); }
+function setStudioLang(l) { studioLang = l; renderActiveView(); }
+function setWorkflowFilter(dept) { workflowDeptFilter = dept; renderActiveView(); }
+
+function filteredDocs() {
+  return DOCS.filter(d => {
+    const scopeMatch = currentScope === "ALL" ? (d.dept !== "REJECTED") : (d.dept === currentScope);
+    const langMatch = docLangFilter === "ALL" || d.lang === docLangFilter;
+    return scopeMatch && langMatch;
+  });
+}
+
+function trStatus(st) { return T().status[st] || st; }
+
+function sparkline(points, color) {
+  const max = Math.max(...points), min = Math.min(...points);
+  const norm = points.map((p, i) => {
+    const x = (i / (points.length - 1)) * 68 + 2;
+    const y = 22 - ((p - min) / ((max - min) || 1)) * 18;
+    return `${x},${y}`;
+  }).join(" ");
+  return `<svg width="72" height="26" viewBox="0 0 72 26" fill="none"><polyline points="${norm}" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+// ==================== RENDER VIEWS ====================
+function renderActiveView() {
+  const t = T();
+  const body = document.getElementById("viewBody");
+  const docs = filteredDocs();
+  document.getElementById("crumbDept").textContent = t.depts[currentScope];
+
+  if (currentTab === "overview") {
+    const ov = t.overview;
+    document.getElementById("crumbView").textContent = t.nav.overview;
+    document.getElementById("viewHeading").textContent = `${t.deptFull[currentScope]} — ${t.nav.overview}`;
+
+    const total = currentScope === "ALL" ? 1428 : docs.length * 36;
+    const pending = docs.filter(d => d.status.includes("Pending") || d.status.includes("Review")).length;
+    const blocked = currentScope === "ALL" ? 38 : 5;
+
+    const c = { EN: 0, SI: 0, TA: 0 };
+    docs.forEach(d => { if (c[d.lang] !== undefined) c[d.lang]++; });
+    const totLang = (c.EN + c.SI + c.TA) || 1;
+
+    body.innerHTML = `
+      <div class="kpi-row">
+        <div class="card">
+          <div class="kpi-top"><span>${ov.kpi1}</span><span class="badge b-green">+14.2%</span></div>
+          <div class="kpi-main">
+            <div class="kpi-val">${total.toLocaleString()}</div>
+            ${sparkline([18, 22, 21, 26, 29, 34], "#2563EB")}
+          </div>
+          <div class="kpi-foot">${ov.kpi1Foot}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-top"><span>${currentScope === 'HR' ? ov.kpi2HR : ov.kpi2Other}</span><span class="badge b-indigo">SLA 4.2s</span></div>
+          <div class="kpi-main">
+            <div class="kpi-val">${currentScope === 'HR' ? '84' : '98.4%'}</div>
+            ${sparkline([91, 93, 94, 96, 97, 98.4], "#10B981")}
+          </div>
+          <div class="kpi-foot">${ov.kpi2Foot}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-top"><span>${ov.kpi3}</span><span class="badge b-amber">Queue</span></div>
+          <div class="kpi-main">
+            <div class="kpi-val">${pending}</div>
+            ${sparkline([9, 7, 8, 6, 5, pending || 3], "#F59E0B")}
+          </div>
+          <div class="kpi-foot">${ov.kpi3Foot}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-top"><span>${ov.kpi4}</span><span class="badge b-rose">Protected</span></div>
+          <div class="kpi-main">
+            <div class="kpi-val">${blocked}</div>
+            ${sparkline([4, 6, 5, 8, 7, 11], "#EF4444")}
+          </div>
+          <div class="kpi-foot">${ov.kpi4Foot}</div>
+        </div>
+      </div>
+
+      <div class="pipeline-card">
+        <div class="pipeline-header">
+          <h3>${ov.pipeTitle}</h3>
+          <span class="badge b-green">${ov.pipeBadge}</span>
+        </div>
+        <div class="pipeline-steps">
+          <div class="p-step"><div class="p-num">1</div><div><strong>${ov.s1Title}</strong><span>${ov.s1Desc}</span></div></div>
+          <div class="p-step"><div class="p-num">2</div><div><strong>${ov.s2Title}</strong><span>${ov.s2Desc}</span></div></div>
+          <div class="p-step"><div class="p-num">3</div><div><strong>${ov.s3Title}</strong><span>${ov.s3Desc}</span></div></div>
+          <div class="p-step"><div class="p-num">4</div><div><strong>${ov.s4Title}</strong><span>${ov.s4Desc}</span></div></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h3 style="font-size:13.5px;font-weight:700;">${ov.mixTitle}</h3>
+          <span class="badge b-neutral">${ov.mixBadge}</span>
+        </div>
+        <div class="mixbar">${Object.keys(c).map(k => `<i style="width:${c[k]/totLang*100}%;background:${LANG_META[k].col}"></i>`).join("")}</div>
+        <div class="mix-legend">${Object.keys(c).map(k => `<span><span class="mix-dot" style="background:${LANG_META[k].col}"></span>${LANG_META[k].n} <b>${c[k]}</b> (${Math.round(c[k]/totLang*100)}%) · OCR ~${LANG_META[k].conf}%</span>`).join("")}</div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="font-size:14px;font-weight:700;">${ov.chartTitle}</h3>
+            <span class="badge b-indigo">${t.depts[currentScope]}</span>
+          </div>
+          ${renderBarChart()}
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="font-size:14px;font-weight:700;">${ov.feedTitle}</h3>
+            <span style="font-size:11px;color:var(--text-muted);">Click to inspect</span>
+          </div>
+          <div style="display:grid;">
+            ${docs.slice(0, 5).map(d => `
+              <div onclick="openInspector('${d.id}')" style="display:flex;align-items:center;justify-content:space-between;padding:9px 6px;border-bottom:1px solid var(--border);gap:8px;cursor:pointer;border-radius:6px;" onmouseover="this.style.background='var(--surface-subtle)'" onmouseout="this.style.background='transparent'">
+                <div style="min-width:0;">
+                  <strong style="font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.title}${langBadge(d)}</strong>
+                  <span style="font-size:11px;color:var(--text-muted);">${d.channel} • ${d.time}</span>
+                </div>
+                <span class="badge ${badgeFor(d.status)}">${trStatus(d.status)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  else if (currentTab === "workflow" && loggedUser.isSystemAdmin) {
+    const wf = t.workflow;
+    document.getElementById("crumbView").textContent = t.nav.workflow;
+    document.getElementById("viewHeading").textContent = wf.title;
+
+    const visibleFlows = workflowDeptFilter === "ALL"
+      ? WORKFLOW_LOGS
+      : WORKFLOW_LOGS.filter(w => w.fromDept === workflowDeptFilter || w.toDept === workflowDeptFilter);
+
+    const activeCount = WORKFLOW_LOGS.filter(w => w.status === "Active Handoff").length;
+    const doneCount = WORKFLOW_LOGS.filter(w => w.status === "Completed").length;
+
+    body.innerHTML = `
+      <div class="kpi-row">
+        <div class="card">
+          <div class="kpi-top"><span>${wf.kpiExchanged}</span><span class="badge b-indigo">6 Depts</span></div>
+          <div class="kpi-main"><div class="kpi-val">${WORKFLOW_LOGS.length + 142}</div></div>
+          <div class="kpi-foot">Inter-departmental document flows</div>
+        </div>
+        <div class="card">
+          <div class="kpi-top"><span>${wf.kpiActive}</span><span class="badge b-amber">In-Flight</span></div>
+          <div class="kpi-main"><div class="kpi-val">${activeCount}</div></div>
+          <div class="kpi-foot">Awaiting downstream sign-off</div>
+        </div>
+        <div class="card">
+          <div class="kpi-top"><span>${wf.kpiCompleted}</span><span class="badge b-green">Verified</span></div>
+          <div class="kpi-main"><div class="kpi-val">${doneCount + 139}</div></div>
+          <div class="kpi-foot">100% SHA-256 audit sealed</div>
+        </div>
+        <div class="card">
+          <div class="kpi-top"><span>${wf.kpiBlocked}</span><span class="badge b-rose">Gatekeeper</span></div>
+          <div class="kpi-main"><div class="kpi-val">38</div></div>
+          <div class="kpi-foot">Duplicates & spam stopped</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+        <span class="section-label" style="margin:0;">${wf.filterLabel}</span>
+        <div class="segmented">
+          <button class="seg-btn ${workflowDeptFilter==='ALL'?'active':''}" onclick="setWorkflowFilter('ALL')">${wf.allFlows}</button>
+          ${["FINANCE","HR","PROCUREMENT","LEGAL","OPERATIONS","IT"].map(d => `
+            <button class="seg-btn ${workflowDeptFilter===d?'active':''}" onclick="setWorkflowFilter('${d}')">${t.depts[d]}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div>
+        ${visibleFlows.map(w => `
+          <div class="wf-flow-card" onclick="if('${w.docId}') openInspector('${w.docId}')">
+            <div class="wf-top">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="mono" style="font-size:11.5px;font-weight:700;color:var(--primary);">${w.wfId}</span>
+                  <strong style="font-size:14px;">${w.docTitle}</strong>${langBadge(w)}
+                </div>
+                <span style="font-size:12px;color:var(--text-secondary);display:block;margin-top:3px;">${w.summary}</span>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="badge b-neutral">${w.source}</span>
+                <span style="color:var(--text-muted);font-size:12px;">→</span>
+                <span class="badge b-indigo">${t.depts[w.fromDept]}</span>
+                <span style="color:var(--text-muted);font-size:12px;">→</span>
+                <span class="badge b-green">${t.depts[w.toDept]}</span>
+                <span class="badge ${w.status === 'Completed' ? 'b-green' : 'b-amber'}">${w.status} • ${w.updated}</span>
+              </div>
+            </div>
+
+            <div class="wf-track">
+              ${w.steps.map(st => `
+                <div class="wf-node ${st.state}">
+                  <strong>${st.state === 'done' ? '✓ ' : (st.state === 'active' ? '● ' : '')}${st.title}</strong>
+                  <span>${st.desc}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  else if (currentTab === "intake") {
+    const ik = t.intake;
+    document.getElementById("crumbView").textContent = t.nav.intake;
+    document.getElementById("viewHeading").textContent = ik.title;
+
+    body.innerHTML = `
+      <div class="grid-2">
+        <div class="card">
+          <input type="file" id="realFileInput" style="display:none;" accept=".pdf,.png,.jpg,.jpeg" onchange="handleRealFileUpload(this)">
+          <div class="upload-box" id="dropZone"
+               onclick="document.getElementById('realFileInput').click()"
+               ondragover="event.preventDefault(); this.classList.add('dragover')"
+               ondragleave="this.classList.remove('dragover')"
+               ondrop="event.preventDefault(); this.classList.remove('dragover'); handleDroppedFiles(event.dataTransfer.files)">
+            <div style="width:40px;height:40px;border-radius:10px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;margin:0 auto 10px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <strong style="font-size:14px;display:block;margin-bottom:4px;">${ik.dropTitle}</strong>
+            <span style="font-size:12px;color:var(--text-muted);">${ik.dropSub}</span>
+          </div>
+
+          <span class="section-label">${ik.simLabel}</span>
+          <div class="sim-bar">
+            <button class="btn btn-primary" onclick="simulateIngest('VALID')">${currentScope === 'HR' ? ik.btnValidHR : ik.btnValidInv}</button>
+            <button class="btn btn-rose-soft" onclick="simulateIngest('DUPLICATE')">${ik.btnDup}</button>
+            <button class="btn btn-ghost" onclick="simulateIngest('SPAM')">${ik.btnSpam}</button>
+            <button class="btn btn-ghost" onclick="simulateLang('SI')"><span class="lang-tag lang-si" style="margin:0">සිං</span> ${ik.btnSI}</button>
+            <button class="btn btn-ghost" onclick="simulateLang('TA')"><span class="lang-tag lang-ta" style="margin:0">தமி</span> ${ik.btnTA}</button>
+          </div>
+          <div id="ingestStatusBox" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:14px;font-weight:700;margin-bottom:14px;">${ik.channelsTitle}</h3>
+          <div style="display:grid;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);">
+              <div><strong style="font-size:13px;">${ik.ch1}</strong><span class="mono" style="display:block;font-size:11.5px;color:var(--text-muted);margin-top:2px;">documind.intake@lankatextile.com</span></div>
+              <span class="badge b-green">${ik.stConnected}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);">
+              <div><strong style="font-size:13px;">${ik.ch2}</strong><span class="mono" style="display:block;font-size:11.5px;color:var(--text-muted);margin-top:2px;">\\\\office-nas\\scans\\${currentScope.toLowerCase()}</span></div>
+              <span class="badge b-amber">${ik.stWatching}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);">
+              <div><strong style="font-size:13px;">${ik.ch3}</strong><span class="mono" style="display:block;font-size:11.5px;color:var(--text-muted);margin-top:2px;">HTTPS Multipart • SHA-256 Guard</span></div>
+              <span class="badge b-green">${ik.stActive}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);">
+              <div><strong style="font-size:13px;">${ik.ch4}</strong><span class="mono" style="display:block;font-size:11.5px;color:var(--text-muted);margin-top:2px;">POST /api/v2/ingest/webhook</span></div>
+              <span class="badge b-green">${ik.stOnline}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  else if (currentTab === "hr") {
+    const hr = t.hr;
+    document.getElementById("crumbView").textContent = t.nav.hr;
+    document.getElementById("viewHeading").textContent = hr.title;
+
+    const visibleCandidates = selectedJobFilter === "ALL"
+      ? CANDIDATES
+      : CANDIDATES.filter(c => c.role === selectedJobFilter);
+
+    const shortlistedCount = visibleCandidates.filter(c => c.score >= 70).length;
+    const archivedCount = visibleCandidates.filter(c => c.score < 70).length;
+
+    body.innerHTML = `
+      <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h3 style="font-size:14.5px;font-weight:700;">${hr.vacanciesTitle}</h3>
+            <span style="font-size:12px;color:var(--text-muted);">${hr.vacanciesSub}</span>
+          </div>
+          <button class="btn btn-primary" onclick="toggleJobForm()">${hr.addJobBtn}</button>
+        </div>
+
+        <div id="newJobFormBox" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;">
+          <strong style="display:block;font-size:13px;margin-bottom:10px;color:var(--primary);">${hr.formTitle}</strong>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px;">
+            <div>
+              <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:4px;">${hr.fRole}</label>
+              <input type="text" id="jobTitleInput" class="input-box" placeholder="Cloud DevOps Engineer">
+            </div>
+            <div>
+              <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:4px;">${hr.fExp}</label>
+              <input type="text" id="jobExpInput" class="input-box" placeholder="3+ Years">
+            </div>
+            <div>
+              <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:4px;">${hr.fEdu}</label>
+              <input type="text" id="jobEduInput" class="input-box" placeholder="BSc in IT / Computer Science">
+            </div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:4px;">${hr.fSkills}</label>
+            <input type="text" id="jobSkillsInput" class="input-box" placeholder="Kubernetes, AWS, Terraform, Linux, CI/CD">
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-emerald" onclick="saveNewJobRole()">${hr.saveJobBtn}</button>
+            <button class="btn btn-ghost" onclick="toggleJobForm()">${hr.cancelBtn}</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px;">
+          ${JOB_ROLES.map(job => `
+            <div style="border:1px solid ${selectedJobFilter === job.title ? 'var(--primary)' : 'var(--border)'};border-radius:9px;padding:14px;background:${selectedJobFilter === job.title ? 'var(--primary-soft)' : 'var(--bg)'};">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px;">
+                <div>
+                  <strong style="font-size:13.5px;display:block;">${job.title}</strong>
+                  <span style="font-size:11.5px;color:var(--text-muted);">${job.minExp} • ${job.education}</span>
+                </div>
+                <button class="btn ${selectedJobFilter === job.title ? 'btn-primary' : 'btn-ghost'}" style="padding:4px 9px;font-size:11px;min-height:28px;" onclick="filterByJob('${job.title}')">
+                  ${selectedJobFilter === job.title ? hr.viewingBtn : hr.filterBtn}
+                </button>
+              </div>
+              <div style="margin-top:6px;">
+                ${job.keywords.map(k => `<span class="chip">${k}</span>`).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <strong style="font-size:13px;">${hr.cutoffTitle}</strong>
+          ${selectedJobFilter !== 'ALL' ? `<span class="badge b-indigo">${selectedJobFilter}</span>` : ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          ${selectedJobFilter !== 'ALL' ? `<button class="btn btn-ghost" style="padding:4px 9px;font-size:11.5px;min-height:28px;" onclick="filterByJob('ALL')">${hr.showAllBtn}</button>` : ''}
+          <span class="badge b-green">${shortlistedCount} ${hr.shortlisted}</span>
+          <span class="badge b-rose">${archivedCount} ${hr.archived}</span>
+        </div>
+      </div>
+
+      <div class="cand-grid">
+        ${visibleCandidates.map((c, idx) => {
+          const pass = c.score >= 70;
+          const color = pass ? "#10B981" : "#EF4444";
+          const dash = Math.round((c.score / 100) * 144);
+          return `
+            <div class="card cand-item">
+              <div style="display:flex;align-items:center;gap:14px;min-width:0;">
+                <div class="ring-wrap">
+                  <svg width="58" height="58"><circle cx="29" cy="29" r="23" fill="none" stroke="var(--border)" stroke-width="4.5"/><circle cx="29" cy="29" r="23" fill="none" stroke="${color}" stroke-width="4.5" stroke-dasharray="${dash} 144" stroke-linecap="round"/></svg>
+                  <span class="ring-text" style="color:${color};">${c.score}%</span>
+                </div>
+                <div style="min-width:0;">
+                  <strong style="font-size:14px;display:block;">${c.name}${langBadge(c)}</strong>
+                  <span style="display:block;font-size:11.5px;color:var(--text-muted);margin-top:1px;">${c.role} • ${c.exp} • ${c.edu}</span>
+                  <div style="margin-top:5px;">
+                    ${c.matched.map(s => `<span class="chip" style="background:var(--emerald-soft);color:var(--emerald-text);border-color:var(--emerald-border);">✓ ${s}</span>`).join("")}
+                    ${c.missing.map(s => `<span class="chip" style="background:var(--rose-soft);color:var(--rose-text);border-color:var(--rose-border);text-decoration:line-through;">${s}</span>`).join("")}
+                  </div>
+                </div>
+              </div>
+              <div style="flex-shrink:0;">
+                ${pass
+                  ? (c.scheduled
+                      ? `<span class="badge b-green">✓ ${hr.scheduledBtn}</span>`
+                      : `<button class="btn btn-primary" onclick="scheduleCandidate(${idx})">${hr.schedBtn}</button>`)
+                  : `<span class="badge b-rose">${hr.archivedBadge}</span>`}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  else if (currentTab === "approvals") {
+    const ap = t.approvals;
+    document.getElementById("crumbView").textContent = t.nav.approvals;
+    document.getElementById("viewHeading").textContent = ap.title;
+
+    const finDocs = DOCS.filter(d => d.dept === "FINANCE");
+    body.innerHTML = `
+      <div class="kpi-row" style="grid-template-columns:repeat(3,1fr);">
+        <div class="card"><span class="badge b-green" style="margin-bottom:8px;">${ap.t1Badge}</span><strong style="display:block;font-size:13.5px;">${ap.t1Title}</strong><span style="font-size:12px;color:var(--text-muted);">${ap.t1Desc}</span></div>
+        <div class="card"><span class="badge b-amber" style="margin-bottom:8px;">${ap.t2Badge}</span><strong style="display:block;font-size:13.5px;">${ap.t2Title}</strong><span style="font-size:12px;color:var(--text-muted);">${ap.t2Desc}</span></div>
+        <div class="card"><span class="badge b-indigo" style="margin-bottom:8px;">${ap.t3Badge}</span><strong style="display:block;font-size:13.5px;">${ap.t3Title}</strong><span style="font-size:12px;color:var(--text-muted);">${ap.t3Desc}</span></div>
+      </div>
+
+      <div style="display:grid;gap:12px;">
+        ${finDocs.map(d => `
+          <div class="card approval-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <strong style="font-size:14px;">${d.title}${langBadge(d)}</strong>
+                <span style="display:block;font-size:11.5px;color:var(--text-muted);margin-top:2px;">${d.channel} • <span class="mono">${d.hash}</span></span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong class="tabular" style="font-size:15.5px;margin-right:4px;">${d.value}</strong>
+                <span class="badge ${badgeFor(d.status)}">${trStatus(d.status)}</span>
+                <button class="btn btn-ghost" style="padding:5px 10px;min-height:30px;font-size:12px;" onclick="openInspector('${d.id}')">${ap.inspect}</button>
+                ${d.status === "Pending Approval" ? `
+                  <button class="btn btn-emerald" style="padding:5px 11px;min-height:30px;font-size:12px;" onclick="handleDecision('${d.id}','Approved')">${ap.approve}</button>
+                  <button class="btn btn-rose-soft" style="padding:5px 11px;min-height:30px;font-size:12px;" onclick="handleDecision('${d.id}','Rejected')">${ap.reject}</button>
+                ` : ''}
+              </div>
+            </div>
+            <div class="stepper">
+              ${d.stages.map((st, idx) => {
+                const cls = d.status === "Approved" || idx < d.stage ? "st-done" : (idx === d.stage && d.status === "Pending Approval" ? "st-curr" : "");
+                const mark = d.status === "Approved" || idx < d.stage ? "✓ " : (idx === d.stage && d.status === "Pending Approval" ? "● " : "");
+                return `<div class="st-node ${cls}">${mark}${st}</div>`;
+              }).join("")}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  else if (currentTab === "studio") {
+    const st = t.studio;
+    const inv = STUDIO_T[studioLang];
+    const lm = LANG_META[studioLang];
+    document.getElementById("crumbView").textContent = t.nav.studio;
+    document.getElementById("viewHeading").textContent = st.title;
+
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+        <span class="section-label" style="margin:0">${st.docLangLabel}:</span>
+        <div class="segmented">
+          ${["EN","SI","TA"].map(k => `<button type="button" class="seg-btn ${k === studioLang ? 'active' : ''}" onclick="setStudioLang('${k}')">${{EN:"English",SI:"සිංහල",TA:"தமிழ்"}[k]}</button>`).join("")}
+        </div>
+        <span class="badge b-green">${lm.n} · ${lm.conf}% OCR</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="invoice-sheet" lang="${studioLang.toLowerCase()}">
+          <div style="display:flex;justify-content:space-between;border-bottom:1.5px solid #09090B;padding-bottom:12px;margin-bottom:16px;">
+            <div>
+              <strong style="font-size:15.5px;letter-spacing:-0.01em;">APEX LOGISTICS (PVT) LTD</strong>
+              <span style="display:block;font-size:11.5px;color:#71717A;">14 Galle Road, Colombo 05 • VAT Reg: 114-882-0071</span>
+            </div>
+            <div style="text-align:right;">
+              <strong style="font-size:14px;">${inv.inv}</strong>
+              <span style="display:block;font-size:11.5px;">${inv.issued} <span id="hl-date" class="scan-box">2026-11-04</span></span>
+            </div>
+          </div>
+          <p style="font-size:12.5px;margin-bottom:14px;">${inv.billed} <span id="hl-vendor" class="scan-box">Lanka Textile Holdings (Biyagama)</span></p>
+          <table style="margin-bottom:16px;">
+            <thead><tr><th style="background:#F4F4F5;color:#52525B;">${inv.svc}</th><th style="text-align:right;background:#F4F4F5;color:#52525B;">${inv.amt}</th></tr></thead>
+            <tbody>
+              <tr style="cursor:default;"><td style="border-color:#E4E4E7;">${inv.l1}</td><td style="text-align:right;border-color:#E4E4E7;">600,000.00</td></tr>
+              <tr style="cursor:default;"><td style="border-color:#E4E4E7;">${inv.l2}</td><td style="text-align:right;border-color:#E4E4E7;">350,000.00</td></tr>
+              <tr style="cursor:default;"><td style="border-color:#E4E4E7;">${inv.l3}</td><td style="text-align:right;border-color:#E4E4E7;">100,000.00</td></tr>
+              <tr style="cursor:default;"><td style="border-color:#E4E4E7;">${inv.vat}</td><td style="text-align:right;border-color:#E4E4E7;"><span id="hl-tax" class="scan-box">189,000.00</span></td></tr>
+              <tr style="cursor:default;"><td style="border-color:#E4E4E7;"><strong>${inv.total}</strong></td><td style="text-align:right;border-color:#E4E4E7;"><span id="hl-total" class="scan-box"><strong>1,239,000.00</strong></span></td></tr>
+            </tbody>
+          </table>
+          <div style="font-size:11px;color:#71717A;">Bank: Commercial Bank PLC • A/C 8002-3391 • Ref: AL-2041</div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap;">
+            <h3 style="font-size:14.5px;font-weight:700;">${st.extractedTitle}</h3>
+            <span class="badge ${studioLocked ? 'b-green' : 'b-amber'}">${studioLocked ? 'Verified & Locked' : st.flaggedBadge}</span>
+          </div>
+
+          <div class="field-group" onmouseenter="hl('hl-vendor',true)" onmouseleave="hl('hl-vendor',false)">
+            <label>${st.fEntity} <span class="badge b-green" style="float:right;">${st.acc99}</span></label>
+            <input type="text" class="input-box" value="Lanka Textile Holdings (Biyagama)" ${studioLocked ? 'disabled' : ''}>
+          </div>
+
+          <div class="field-group" onmouseenter="hl('hl-date',true)" onmouseleave="hl('hl-date',false)">
+            <label>${st.fDate} <span class="badge b-green" style="float:right;">${st.acc98}</span></label>
+            <input type="text" class="input-box" value="2026-11-04" ${studioLocked ? 'disabled' : ''}>
+          </div>
+
+          <div class="field-group" onmouseenter="hl('hl-tax',true)" onmouseleave="hl('hl-tax',false)">
+            <label>${st.fTax} <span class="badge ${studioLocked ? 'b-green' : 'b-amber'}" style="float:right;">${studioLocked ? st.acc99 : st.acc78}</span></label>
+            <input type="text" class="input-box" value="189,000.00" style="${studioLocked ? '' : 'border-color:var(--amber);'}" ${studioLocked ? 'disabled' : ''}>
+          </div>
+
+          <div class="field-group" onmouseenter="hl('hl-total',true)" onmouseleave="hl('hl-total',false)">
+            <label>${st.fTotal} <span class="badge b-green" style="float:right;">${st.acc99}</span></label>
+            <input type="text" class="input-box" value="1,239,000.00" ${studioLocked ? 'disabled' : ''}>
+          </div>
+
+          <button class="btn-submit" onclick="lockStudioFields()">${studioLocked ? '✓ Fields Confirmed & Sealed' : st.confirmBtn}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  else if (currentTab === "triage" && loggedUser.isSystemAdmin) {
+    const tr = t.triage;
+    document.getElementById("crumbView").textContent = t.nav.triage;
+    document.getElementById("viewHeading").textContent = tr.title;
+
+    const triageDocs = DOCS.filter(d => d.dept === "UNASSIGNED" || d.dept === "REJECTED");
+    body.innerHTML = `
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>${tr.thDoc}</th><th>${tr.thCh}</th><th>${tr.thRead}</th><th>${tr.thSt}</th><th>${tr.thAssign}</th></tr></thead>
+          <tbody>
+            ${triageDocs.map(d => `
+              <tr onclick="openInspector('${d.id}')">
+                <td><strong>${d.title}</strong>${langBadge(d)}<br><span class="mono" style="font-size:11px;color:var(--text-muted);">${d.hash}</span></td>
+                <td>${d.channel}</td>
+                <td class="tabular">${d.accuracy}%</td>
+                <td><span class="badge ${badgeFor(d.status)}">${trStatus(d.status)}</span></td>
+                <td onclick="event.stopPropagation()">
+                  ${d.dept === "UNASSIGNED" ? `
+                    <select class="input-box" style="width:auto;padding:5px 9px;font-size:12px;" onchange="assignDept('${d.id}', this.value)">
+                      <option value="">${tr.routePlaceholder}</option>
+                      <option value="FINANCE">${t.deptFull.FINANCE}</option>
+                      <option value="HR">${t.deptFull.HR}</option>
+                      <option value="PROCUREMENT">${t.deptFull.PROCUREMENT}</option>
+                      <option value="LEGAL">${t.deptFull.LEGAL}</option>
+                      <option value="OPERATIONS">${t.deptFull.OPERATIONS}</option>
+                      <option value="IT">${t.deptFull.IT}</option>
+                    </select>
+                  ` : `<span style="font-size:11.5px;color:var(--text-muted);">${tr.blockedMsg}</span>`}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  else if (currentTab === "records") {
+    const rc = t.records;
+    document.getElementById("crumbView").textContent = currentScope === "ALL" ? t.nav.recordsAll : t.nav.recordsDept;
+    document.getElementById("viewHeading").textContent = currentScope === "ALL" ? t.nav.recordsAll : `${t.depts[currentScope]} — ${t.nav.recordsDept}`;
+
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="section-label" style="margin:0;">${rc.docFilterLabel}</span>
+          <div class="segmented">
+            <button type="button" class="seg-btn ${docLangFilter==='ALL'?'active':''}" onclick="setDocLangFilter('ALL')">All</button>
+            <button type="button" class="seg-btn ${docLangFilter==='EN'?'active':''}" onclick="setDocLangFilter('EN')">EN</button>
+            <button type="button" class="seg-btn ${docLangFilter==='SI'?'active':''}" onclick="setDocLangFilter('SI')" lang="si">සිංහල</button>
+            <button type="button" class="seg-btn ${docLangFilter==='TA'?'active':''}" onclick="setDocLangFilter('TA')" lang="ta">தமிழ்</button>
+          </div>
+        </div>
+        <span style="font-size:11.5px;color:var(--text-muted);">Click any row to inspect metadata & audit trail</span>
+      </div>
+
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>${rc.thDoc}</th><th>${rc.thDept}</th><th>${rc.thHash}</th><th>${rc.thCh}</th><th>${rc.thSt}</th><th>${rc.thAct}</th></tr></thead>
+          <tbody>
+            ${docs.map(d => `
+              <tr onclick="openInspector('${d.id}')">
+                <td><strong>${d.title}</strong>${langBadge(d)}</td>
+                <td><span class="badge b-indigo">${t.depts[d.dept] || d.dept}</span></td>
+                <td class="mono" style="font-size:11.5px;color:var(--text-secondary);" onclick="event.stopPropagation(); copyText('${d.hash}', 'Hash Copied')" title="Click to copy SHA-256">${d.hash}</td>
+                <td>${d.channel}</td>
+                <td><span class="badge ${badgeFor(d.status)}">${trStatus(d.status)}</span></td>
+                <td>${d.actor} • <span style="color:var(--text-muted);">${d.time}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+}
+
+function renderBarChart() {
+  const months = [
+    { m: "Jun", v: 207, h: 58 },
+    { m: "Jul", v: 224, h: 64 },
+    { m: "Aug", v: 236, h: 70 },
+    { m: "Sep", v: 250, h: 76 },
+    { m: "Oct", v: 292, h: 88 },
+    { m: "Nov", v: 319, h: 100 }
+  ];
+  return `
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;height:185px;padding:16px 12px 0;gap:14px;">
+      ${months.map(item => `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;">
+          <span class="tabular" style="font-size:11.5px;font-weight:600;color:var(--text-secondary);">${item.v}</span>
+          <div style="width:100%;max-width:40px;height:${item.h * 1.3}px;border-radius:6px 6px 2px 2px;background:var(--primary);opacity:0.9;transition:opacity 0.15s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'"></div>
+          <span style="font-size:11.5px;color:var(--text-muted);font-weight:500;">${item.m}</span>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function badgeFor(status) {
+  if (["Approved", "Shortlisted", "Verified"].includes(status)) return "b-green";
+  if (["Pending Approval", "In Review", "Needs Routing"].includes(status)) return "b-amber";
+  return "b-rose";
+}
+
+function hl(id, state) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle("highlighted", state);
+}
+
+function lockStudioFields() {
+  studioLocked = true;
+  buildNavigation();
+  renderActiveView();
+  showToast("Extracted fields verified & sealed into audit log");
+}
+
+function scheduleCandidate(idx) {
+  CANDIDATES[idx].scheduled = true;
+  renderActiveView();
+  showToast(`Interview scheduled for ${CANDIDATES[idx].name}`);
+}
+
+function handleRealFileUpload(input) {
+  if (input.files && input.files.length) {
+    handleDroppedFiles(input.files);
+    input.value = "";
+  }
+}
+
+function handleDroppedFiles(files) {
+  const file = files[0];
+  if (!file) return;
+  const target = currentScope === "ALL" ? "FINANCE" : currentScope;
+  const isHR = target === "HR";
+  const newId = "DOC-" + Math.floor(Math.random() * 9000 + 1000);
+  const hash = Math.random().toString(16).substring(2, 14) + "...9f3a";
+
+  DOCS.unshift({
+    id: newId, title: file.name, dept: target, channel: "Web Portal",
+    hash, value: isHR ? "91% Match" : "LKR 185,000",
+    stage: 0, stages: isHR ? ["Auto-Screened", "HR Interview"] : ["Dept Manager", "Finance Head"],
+    status: isHR ? "Shortlisted" : "Pending Approval", accuracy: 99, time: "Just now", actor: loggedUser.name, lang: "EN"
+  });
+
+  const box = document.getElementById("ingestStatusBox");
+  if (box) {
+    box.innerHTML = `<div class="badge b-green" style="padding:9px 12px;border-radius:8px;display:block;">✓ Ingested "${file.name}" (${(file.size/1024).toFixed(1)} KB) → ${T().deptFull[target]}</div>`;
+  }
+  showToast(`${file.name} → ${T().depts[target]}`);
+  buildNavigation();
+}
+
+function simulateIngest(type) {
+  const box = document.getElementById("ingestStatusBox");
+  const target = currentScope === "ALL" ? "FINANCE" : currentScope;
+
+  if (type === "DUPLICATE") {
+    box.innerHTML = `<div class="badge b-rose" style="padding:9px 12px;border-radius:8px;display:block;">✕ ${trStatus("Duplicate Blocked")} (SHA-256 Collision Detected)</div>`;
+    showToast(trStatus("Duplicate Blocked"), "!");
+    return;
+  }
+  if (type === "SPAM") {
+    DOCS.unshift({
+      id: "DOC-" + Math.floor(Math.random()*9000+1000),
+      title: "Unrecognized_External_Flyer.pdf",
+      dept: "REJECTED", channel: "Corporate Inbox", hash: "99fe001a88c2...44bc",
+      value: "Out of Scope", stage: 0, stages: ["Auto-Rejected"],
+      status: "Auto-Rejected", accuracy: 18, time: "Just now", actor: "Auto-Gatekeeper", lang: "EN"
+    });
+    box.innerHTML = `<div class="badge b-rose" style="padding:9px 12px;border-radius:8px;display:block;">✕ ${trStatus("Auto-Rejected")}</div>`;
+    showToast(trStatus("Auto-Rejected"), "!");
+    buildNavigation();
+    return;
+  }
+
+  const isHR = target === "HR";
+  const newId = "DOC-" + Math.floor(Math.random()*9000+1000);
+  const newTitle = isHR ? `Candidate_Resume_${Math.floor(Math.random()*90+10)}.pdf` : `${target}_Document_${Math.floor(Math.random()*900+100)}.pdf`;
+  DOCS.unshift({
+    id: newId, title: newTitle, dept: target, channel: "Web Portal",
+    hash: Math.random().toString(16).substring(2,14) + "...8e1c",
+    value: isHR ? "89% Match" : "LKR 145,000",
+    stage: 0, stages: isHR ? ["Auto-Screened", "HR Interview"] : ["Dept Manager", "Finance Head"],
+    status: isHR ? "Shortlisted" : "Pending Approval", accuracy: 98, time: "Just now", actor: loggedUser.name, lang: "EN"
+  });
+  WORKFLOW_LOGS.unshift({
+    wfId: "WF-" + Math.floor(Math.random()*899+100), docId: newId, docTitle: newTitle, lang: "EN",
+    source: "Web Portal", fromDept: target, toDept: "FINANCE",
+    summary: `Uploaded by ${loggedUser.name} in ${T().depts[target]} → Auto-verified & queued`,
+    status: "Active Handoff", updated: "Just now",
+    steps: [
+      { title: "1. Web Portal", desc: `Uploaded by ${loggedUser.name}`, state: "done" },
+      { title: "2. Gatekeeper", desc: "SHA-256 Unique • 98% OCR", state: "done" },
+      { title: `3. ${T().depts[target]}`, desc: "Active department queue", state: "active" },
+      { title: "4. Final Sign-off", desc: "Awaiting completion", state: "" }
+    ]
+  });
+  box.innerHTML = `<div class="badge b-green" style="padding:9px 12px;border-radius:8px;display:block;">✓ ${newTitle} → ${T().deptFull[target]}</div>`;
+  showToast(`${newTitle} → ${T().depts[target]}`);
+  buildNavigation();
+}
+
+function simulateLang(code) {
+  const target = currentScope === "ALL" ? "FINANCE" : currentScope;
+  const isHR = target === "HR";
+  const n = Math.floor(Math.random()*900+100);
+  const names = {
+    SI: { hr: `ආයතන_අයදුම්පත_${n}_CV.pdf`, inv: `සැපයුම්කරු_ඉන්වොයිසය_${n}.pdf` },
+    TA: { hr: `விண்ணப்பம்_${n}_CV.pdf`, inv: `விநியோகஸ்தர்_விலைப்பட்டியல்_${n}.pdf` }
+  };
+  const title = names[code][isHR ? "hr" : "inv"];
+  const L = LANG_META[code];
+  DOCS.unshift({
+    id: "DOC-" + Math.floor(Math.random()*9000+1000),
+    title, dept: target, channel: "Web Portal",
+    hash: Math.random().toString(16).substring(2,14) + "...5d2a",
+    value: isHR ? "79% Match" : "LKR 128,000",
+    stage: 0, stages: isHR ? ["Auto-Screened", "HR Interview"] : ["Dept Manager", "Finance Head"],
+    status: isHR ? "Shortlisted" : "Pending Approval", accuracy: L.conf, time: "Just now", actor: loggedUser.name, lang: code
+  });
+  document.getElementById("ingestStatusBox").innerHTML = `<div class="badge b-green" style="padding:9px 12px;border-radius:8px;display:block;">✓ ${L.n} (${L.conf}%): "${title}" → ${T().deptFull[target]}</div>`;
+  showToast(`${L.n} → ${T().depts[target]}`);
+  buildNavigation();
+}
+
+function handleDecision(id, decision) {
+  const doc = DOCS.find(d => d.id === id);
+  if (doc) {
+    doc.status = decision;
+    doc.actor = loggedUser.name;
+    doc.time = "Just now";
+    buildNavigation();
+    renderActiveView();
+    showToast(`${doc.title} — ${trStatus(decision)}`);
+  }
+}
+
+function toggleJobForm() {
+  const box = document.getElementById("newJobFormBox");
+  if (box) box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+function filterByJob(roleTitle) {
+  selectedJobFilter = (selectedJobFilter === roleTitle) ? "ALL" : roleTitle;
+  renderActiveView();
+}
+
+function saveNewJobRole() {
+  const title = document.getElementById("jobTitleInput").value.trim();
+  const minExp = document.getElementById("jobExpInput").value.trim();
+  const education = document.getElementById("jobEduInput").value.trim();
+  const rawSkills = document.getElementById("jobSkillsInput").value.trim();
+
+  if (!title || !minExp || !education || !rawSkills) {
+    showToast("Please fill in all fields.", "!");
+    return;
+  }
+
+  const keywords = rawSkills.split(",").map(s => s.trim()).filter(Boolean);
+  JOB_ROLES.unshift({ id: "JOB-0" + (JOB_ROLES.length + 1), title, minExp, education, keywords });
+  selectedJobFilter = "ALL";
+  renderActiveView();
+  showToast(`Added role: ${title} (${keywords.length} skills)`);
+}
+
+function assignDept(id, newDept) {
+  if (!newDept) return;
+  const doc = DOCS.find(d => d.id === id);
+  if (doc) {
+    doc.dept = newDept;
+    doc.status = "Pending Approval";
+    doc.actor = loggedUser.name;
+    doc.time = "Just now";
+    WORKFLOW_LOGS.unshift({
+      wfId: "WF-" + Math.floor(Math.random()*899+100), docId: doc.id, docTitle: doc.title, lang: doc.lang,
+      source: "Admin Routing", fromDept: "OPERATIONS", toDept: newDept,
+      summary: `Manually triaged by ${loggedUser.name} → Assigned to ${T().depts[newDept]}`,
+      status: "Active Handoff", updated: "Just now",
+      steps: [
+        { title: "1. Inbox Capture", desc: "Unclassified scan", state: "done" },
+        { title: "2. Admin Triage", desc: `Routed by ${loggedUser.name}`, state: "done" },
+        { title: `3. ${T().depts[newDept]}`, desc: "Delivered to dept queue", state: "active" },
+        { title: "4. Completion", desc: "Awaiting dept sign-off", state: "" }
+      ]
+    });
+    buildNavigation();
+    renderActiveView();
+    showToast(`${doc.title} → ${T().depts[newDept]}`);
+  }
+}
+
+// Initialize Both Login Screens
+renderLoginTexts();
+renderAdminLoginTexts();
+</script>
+</body>
+</html>
