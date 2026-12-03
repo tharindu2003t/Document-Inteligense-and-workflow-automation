@@ -1,0 +1,7 @@
+label=baseline port=18083 pid=20592 jar_lastwrite=2026-12-03T18:12:59.5092043+05:30 started=2026-12-03T18:14:07.0400406+05:30
+GET /api/v1/health -> 200 body={"status":"UP","service":"documind-enterprise","apiBasePath":"/api/v1","timestamp":"2026-12-03T12:44:11.694494800Z"}
+GET /actuator/health -> 200 body=123 34 103 114 111 117 112 115 34 58 91 34 108 105 118 101 110 101 115 115 34 44 34 114 101 97 100 105 110 101 115 115 34 93 44 34 115 116 97 116 117 115 34 58 34 85 80 34 125
+GET /actuator/env -> 401
+GET /api/v1/documents -> 401
+process_alive_after_stop=False stopped=2026-12-03T18:14:13.8712392+05:30
+log_mentions_27017=False log_mentions_MongoClient=False log_exception_lines=0
