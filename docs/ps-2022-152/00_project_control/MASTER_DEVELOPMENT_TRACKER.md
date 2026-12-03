@@ -12,8 +12,10 @@
 | T-WR-001 | Control | Approved Workload Redistribution (DB → 152, CI/CD → 219, SHA-256 Dedup → 046) | PS/2022/152 | VERIFIED (Pending Approval) | `docs/ps-2022-152/00_project_control/T-WR-001/` |
 | T-002A | Phase 02A | Controlled Scope Revision (ATS Removal / CV Routing Preserved) & Parallel Planning | PS/2022/152 | VERIFIED (Pending Academic Approval) | `docs/ps-2022-152/00_project_control/T-002A/` |
 | T-002B | Phase 02B | Verified GitHub Foundation Handover (Commit & Push to `PS-2022-152`/`develop`) | PS/2022/152 | VERIFIED (Handed off to T-002C) | `docs/ps-2022-152/00_project_control/T-002B/` |
-| T-002C | Phase 02C | Authorized Commit, Push, PR & Parallel Activation | PS/2022/152 | PARTIAL (Pushed `PS-2022-152`; PR to `develop` via Web UI pending) | `docs/ps-2022-152/00_project_control/T-002C/` |
-| T-003 | Phase 03 | MongoDB Atlas, 4 Core Entities (`users`,`documents`,`workflow_logs`,`audit_logs`), Repositories, DB DTOs, CRUD, Unique Indexes, Transactions, Backup/Restore & DB Tests | PS/2022/152 | NOT_STARTED | `docs/ps-2022-152/03_database/` |
+| T-002C | Phase 02C | Authorized Commit, Push, PR & Parallel Activation (`T-002C-FINAL`) | PS/2022/152 | VERIFIED (PR #1 `f850f3e` merged; `origin/develop` worktree verified `11/11`; Parallel activation SUPERSEDED by Backend-First) | `docs/ps-2022-152/00_project_control/T-002C/` |
+| T-003-PRE | Stage 03-PRE | Enterprise Database Architecture Preflight, Compatibility & Backend-First Planning | PS/2022/152 | READY_FOR_APPROVAL | `docs/ps-2022-152/03_database/T-003-PRE/` |
+| T-003-UPGRADE | Stage 03-UPGRADE | Spring Boot `3.3.11` → `4.1.x` Migration (Only if Approved) | PS/2022/152 | PLANNED | `docs/ps-2022-152/03_database/T-003-PRE/04_DEPENDENCY_MIGRATION_PLAN.md` |
+| T-003 | Phase 03 (`T-003A`–`T-003E`) | MongoDB Atlas, 4 Core Entities (`users`,`documents`,`workflow_logs`,`audit_logs`), Repositories, DB DTOs, CRUD, Unique Indexes, Transactions, Backup/Restore & DB Tests | PS/2022/152 | PLANNED | `docs/ps-2022-152/03_database/T-003-PRE/` |
 | T-004 | Phase 04 | Dual-Portal JWT Auth (`jjwt`) & Spring Security 6 (`OncePerRequestFilter`, BCrypt, Dept Isolation) | PS/2022/152 | NOT_STARTED | `docs/ps-2022-152/04_security/` |
 | T-005 | Phase 05 | Trilingual Tess4J OCR (`eng`, `sin`, `tam`) & Bounding-Box Extraction | PS/2022/152 | NOT_STARTED | `docs/ps-2022-152/05_ocr/` |
 | T-006 | Phase 06 | SHA-256 Deduplication (`409 Conflict`, PS/2022/046) & Smart Gatekeeper Tier 0 Auto-Reject (PS/2022/152) | PS/2022/046 & PS/2022/152 | NOT_STARTED | `docs/ps-2022-152/06_gatekeeper/` |
