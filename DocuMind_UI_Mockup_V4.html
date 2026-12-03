@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DocuMind Enterprise — Document Intelligence & Governance Suite</title>
+<title>DocuMind Enterprise — V4 Interactive Prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -648,6 +648,7 @@
 </style>
 </head>
 <body>
+<div style="position:fixed;bottom:5px;left:8px;z-index:9999;background:#fff;color:#334155;padding:4px 8px;border:1px solid #cbd5e1;border-radius:5px;font:11px sans-serif">V2 UI MOCKUP · Synthetic data / simulated routing · Not a live backend</div>
 
 <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
 
@@ -715,7 +716,7 @@
         <div class="stream-row">
           <div>
             <strong lang="ta">சுதர்சன்_சிவலிங்கம்_CV.pdf</strong>
-            <span id="gc3Sub">Tamil ATS Evaluated • 81% Role Qualification Match</span>
+            <span id="gc3Sub">Tamil CV • Routed to HR</span>
           </div>
           <div style="text-align:right;">
             <span class="badge b-green" id="gc3Tag">தமிழ் → HR</span>
@@ -942,7 +943,7 @@ const I18N = {
     heroDesc: "Eliminate manual data entry, block duplicate vendor payments before disbursement, and route multi-language documents directly to authorized department queues.",
     gc1Sub: "Corporate Email Ingestion • LKR 1,239,000.00", gc1Tag: "Routed → Finance",
     gc2Sub: "Sinhala OCR Verified • 96.4% Extraction Confidence", gc2Tag: "සිං → Finance",
-    gc3Sub: "Tamil ATS Evaluated • 81% Role Qualification Match", gc3Tag: "தமிழ் → HR",
+    gc3Sub: "CV document routed to HR", gc3Tag: "தமிழ் → HR",
     m1Val: "82% Faster", m1Sub: "Document Turnaround",
     m2Val: "LKR 1.48M", m2Sub: "Duplicate Leakage Prevented",
     m3Val: "100% Audit", m3Sub: "Immutable Compliance Log",
@@ -984,14 +985,14 @@ const I18N = {
       IT: "Information Technology (IT)"
     },
     roleSubs: {
-      HR: "CVs & Talent Screening", FINANCE: "Invoices & Approvals",
+      HR: "CVs & HR Documents", FINANCE: "Invoices & Approvals",
       PROCUREMENT: "POs & Supplier Quotes", LEGAL: "Contracts & NDAs",
       OPERATIONS: "Waybills & Logistics", IT: "Cloud & Software Licences"
     },
     nav: {
       overview: "Executive Overview",
       intake: "Upload & Intake",
-      hr: "Talent Screening",
+      hr: "HR Documents",
       approvals: "Financial Approvals",
       studio: "Verification Studio",
       workflow: "Cross-Dept Workflow",
@@ -1010,8 +1011,8 @@ const I18N = {
       allFlows: "All Flows"
     },
     overview: {
-      kpi1: "Active Documents", kpi1Foot: "+14.2% vs last month",
-      kpi2HR: "Shortlisted Talent", kpi2Other: "Auto-Classification Rate", kpi2Foot: "Direct department routing",
+      kpi1: "Active Documents", kpi1Foot: "Demo dataset vs last month",
+      kpi2HR: "HR Documents Received", kpi2Other: "Auto-Classification Rate", kpi2Foot: "Direct department routing",
       kpi3: "Awaiting Action", kpi3Foot: "Requires team sign-off",
       kpi4: "Duplicates & Spam Blocked", kpi4Foot: "LKR 1.48M leakage prevented",
       pipeTitle: "Automated Document Governance Pipeline", pipeBadge: "4 Channels Online",
@@ -1036,20 +1037,7 @@ const I18N = {
       ch1: "Corporate Email Inbox", ch2: "Shared Network Folder", ch3: "Web Portal Upload", ch4: "Partner Webhook API",
       stConnected: "Connected", stWatching: "Watching", stActive: "Active", stOnline: "Online"
     },
-    hr: {
-      title: "HR Talent Screening & Job Requirements",
-      sub: "Define required skills & qualifications per job role — CVs scoring ≥ 70% are shortlisted automatically",
-      vacanciesTitle: "Active Job Vacancies & Key Screening Criteria",
-      vacanciesSub: "Incoming resumes are scored against role requirements (Skills 50% • Experience 30% • Education 20%)",
-      addJobBtn: "+ Add New Job Role",
-      formTitle: "Create New Job Requirement Profile",
-      fRole: "Job Role Title *", fExp: "Minimum Experience *", fEdu: "Required Qualification *", fSkills: "Must-Have Key Skills (Comma-separated) *",
-      saveJobBtn: "Save Job Criteria", cancelBtn: "Cancel",
-      filterBtn: "Filter CVs", viewingBtn: "Viewing CVs", reqSkillsLabel: "Required Key Skills:",
-      cutoffTitle: "Automated Qualification Cutoff: 70% Match Score",
-      showAllBtn: "Show All Roles", shortlisted: "Shortlisted (≥70%)", archived: "Auto-Archived (<70%)",
-      schedBtn: "Schedule Interview", scheduledBtn: "Interview Scheduled", archivedBadge: "Auto-Archived"
-    },
+    hr: { title: "HR Document Management", sub: "Automatically routed HR documents; no applicant evaluation.", received: "Received documents", confidence: "OCR confidence", type: "Document type" },
     approvals: {
       title: "Financial Approvals & Authorization Matrix",
       sub: "Automated multi-tier sign-off enforced by corporate expenditure policy",
@@ -1081,7 +1069,7 @@ const I18N = {
     },
     status: {
       "Pending Approval": "Pending Approval", "Approved": "Approved", "Rejected": "Rejected",
-      "Shortlisted": "Shortlisted", "Duplicate Blocked": "Duplicate Blocked", "In Review": "In Review",
+      "Received": "Received", "Duplicate Blocked": "Duplicate Blocked", "In Review": "In Review",
       "Verified": "Verified", "Needs Routing": "Needs Routing", "Auto-Rejected": "Auto-Rejected"
     }
   },
@@ -1092,7 +1080,7 @@ const I18N = {
     heroDesc: "අතින් දත්ත ඇතුළත් කිරීම ඉවත් කර, එකම බිල්පත දෙවරක් ගෙවීම වළක්වා, සිංහල, දෙමළ සහ ඉංග්‍රීසි ලේඛන අදාළ දෙපාර්තමේන්තුවට සෘජුවම යොමු කරයි.",
     gc1Sub: "විද්‍යුත් තැපෑලෙන් ලැබුණි • රු. 1,239,000.00", gc1Tag: "යොමු කළා → මූල්‍ය",
     gc2Sub: "සිංහල OCR තහවුරුයි • 96.4% නිරවද්‍යතාව", gc2Tag: "සිං → මූල්‍ය",
-    gc3Sub: "දෙමළ ATS ඇගයීම • 81% සුදුසුකම් ගැළපීම", gc3Tag: "தமிழ் → HR",
+    gc3Sub: "CV document routed to HR", gc3Tag: "தமிழ் → HR",
     m1Val: "82% වේගවත්", m1Sub: "ලේඛන සැකසීමේ කාලය",
     m2Val: "රු. 1.48M", m2Sub: "අනවශ්‍ය ගෙවීම් ඉතිරිය",
     m3Val: "100% විගණන", m3Sub: "වෙනස් කළ නොහැකි වාර්තා",
@@ -1141,7 +1129,7 @@ const I18N = {
     nav: {
       overview: "විධායක ප්‍රධාන පුවරුව",
       intake: "ලේඛන උඩුගත කිරීම",
-      hr: "අයදුම්පත් පෙරීම (ATS)",
+      hr: "HR ලේඛන",
       approvals: "මූල්‍ය අනුමත කිරීම්",
       studio: "දත්ත සත්‍යාපන මැදිරිය",
       workflow: "Workflow (ලේඛන හුවමාරුව)",
@@ -1160,8 +1148,8 @@ const I18N = {
       allFlows: "සියල්ල"
     },
     overview: {
-      kpi1: "සක්‍රීය ලේඛන", kpi1Foot: "+14.2% පසුගිය මාසයට වඩා",
-      kpi2HR: "තෝරාගත් අයදුම්කරුවන්", kpi2Other: "ස්වයංක්‍රීය වර්ගීකරණය", kpi2Foot: "අදාළ අංශයට සෘජු යොමුව",
+      kpi1: "සක්‍රීය ලේඛන", kpi1Foot: "Demo dataset පසුගිය මාසයට වඩා",
+      kpi2HR: "ලැබුණු HR ලේඛන", kpi2Other: "ස්වයංක්‍රීය වර්ගීකරණය", kpi2Foot: "අදාළ අංශයට සෘජු යොමුව",
       kpi3: "ක්‍රියාමාර්ග අවශ්‍ය ලේඛන", kpi3Foot: "නිලධාරී අවධානය අවශ්‍යයි",
       kpi4: "වැළැක්වූ අනුපිටපත් / Spam", kpi4Foot: "රු. 1.48M මූල්‍ය පාඩු වැළැක්වීය",
       pipeTitle: "ස්වයංක්‍රීය ලේඛන පාලන ක්‍රියාවලිය", pipeBadge: "මාර්ග 4ම සක්‍රීයයි",
@@ -1186,20 +1174,7 @@ const I18N = {
       ch1: "ආයතනික විද්‍යුත් තැපෑල (Email)", ch2: "පොදු ජාල ෆෝල්ඩරය (Shared Folder)", ch3: "වෙබ් ද්වාරය (Web Portal)", ch4: "බාහිර API සබැඳිය",
       stConnected: "සම්බන්ධයි", stWatching: "පරීක්ෂා කරමින්", stActive: "සක්‍රීයයි", stOnline: "සබැඳිව ඇත"
     },
-    hr: {
-      title: "HR අයදුම්පත් පෙරීම සහ රැකියා සුදුසුකම්",
-      sub: "එක් එක් තනතුරට අදාළ සුදුසුකම් ඇතුළත් කරන්න — 70% ට වැඩි CVs ස්වයංක්‍රීයව තෝරා ගැනේ",
-      vacanciesTitle: "විවෘත රැකියා ඇබෑර්තු සහ මූලික සුදුසුකම්",
-      vacanciesSub: "ලැබෙන CVs මෙම සුදුසුකම් සමඟ සසඳා ලකුණු ලබා දේ (කුසලතා 50% • පළපුරුද්ද 30% • අධ්‍යාපනය 20%)",
-      addJobBtn: "+ නව රැකියා තනතුරක් එක් කරන්න",
-      formTitle: "නව රැකියා සුදුසුකම් පැතිකඩක් සාදන්න",
-      fRole: "රැකියා තනතුර *", fExp: "අවම පළපුරුද්ද *", fEdu: "අධ්‍යාපන සුදුසුකම *", fSkills: "අත්‍යවශ්‍ය කුසලතා (කොමාවකින් වෙන් කරන්න) *",
-      saveJobBtn: "සුරකින්න", cancelBtn: "අවලංගු කරන්න",
-      filterBtn: "CVs පෙරන්න", viewingBtn: "තෝරාගත් CVs", reqSkillsLabel: "අවශ්‍ය කුසලතා:",
-      cutoffTitle: "ස්වයංක්‍රීය සුදුසුකම් සීමාව: 70% ගැළපීම",
-      showAllBtn: "සියලුම තනතුරු", shortlisted: "තෝරාගත් (≥70%)", archived: "ඉවත් කළ (<70%)",
-      schedBtn: "සම්මුඛ පරීක්ෂණ වෙන් කරන්න", scheduledBtn: "වෙන් කර ඇත", archivedBadge: "ස්වයංක්‍රීයව ඉවත් කළා"
-    },
+    hr: { title: "මානව සම්පත් ලේඛන කළමනාකරණය", sub: "ස්වයංක්‍රීයව HR අංශයට යොමු කළ ලේඛන", received: "ලැබුණු ලේඛන", confidence: "OCR විශ්වාසනීයතාව", type: "ලේඛන වර්ගය" },
     approvals: {
       title: "මූල්‍ය අනුමත කිරීම් සහ බලතල ව්‍යුහය",
       sub: "ආයතනික වියදම් ප්‍රතිපත්තියට අනුව ස්වයංක්‍රීය බහු-මට්ටමේ අනුමැතිය",
@@ -1231,7 +1206,7 @@ const I18N = {
     },
     status: {
       "Pending Approval": "අනුමැතියට යොමු කර ඇත", "Approved": "අනුමතයි", "Rejected": "ප්‍රතික්ෂේපිතයි",
-      "Shortlisted": "තෝරාගෙන ඇත", "Duplicate Blocked": "අනුපිටපත අවහිර කළා", "In Review": "පරීක්ෂා කරමින්",
+      "Received": "ලැබී ඇත", "Duplicate Blocked": "අනුපිටපත අවහිර කළා", "In Review": "පරීක්ෂා කරමින්",
       "Verified": "තහවුරු කළා", "Needs Routing": "යොමු කිරීම අවශ්‍යයි", "Auto-Rejected": "ස්වයංක්‍රීයව ඉවත් කළා"
     }
   },
@@ -1242,7 +1217,7 @@ const I18N = {
     heroDesc: "கைமுறை தரவு உள்ளீட்டை நீக்கி, ஒரே விலைப்பட்டியலுக்கு இருமுறை பணம் செலுத்துவதைத் தடுத்து, தமிழ், சிங்களம் மற்றும் ஆங்கில ஆவணங்களை உரிய துறைக்கு நேரடியாக அனுப்புகிறது.",
     gc1Sub: "மின்னஞ்சல் மூலம் பெறப்பட்டது • ரூ. 1,239,000.00", gc1Tag: "அனுப்பப்பட்டது → நிதி",
     gc2Sub: "சிங்களம் OCR சரிபார்க்கப்பட்டது • 96.4% துல்லியம்", gc2Tag: "සිං → நிதி",
-    gc3Sub: "தமிழ் ATS மதிப்பீடு • 81% தகுதி பொருத்தம்", gc3Tag: "தமிழ் → HR",
+    gc3Sub: "CV document routed to HR", gc3Tag: "தமிழ் → HR",
     m1Val: "82% வேகம்", m1Sub: "ஆவண செயலாக்க நேரம்",
     m2Val: "ரூ. 1.48M", m2Sub: "தேவையற்ற செலவு சேமிப்பு",
     m3Val: "100% தணிக்கை", m3Sub: "மாற்ற முடியாத பதிவுகள்",
@@ -1291,7 +1266,7 @@ const I18N = {
     nav: {
       overview: "நிர்வாக மேலோட்டம்",
       intake: "பதிவேற்றம் & வரவு",
-      hr: "விண்ணப்பத் தேர்வு (ATS)",
+      hr: "மனிதவள ஆவணங்கள்",
       approvals: "நிதி ஒப்புதல்கள்",
       studio: "சரிபார்ப்பு அரங்கம்",
       workflow: "Workflow (பணிப்பாய்வு)",
@@ -1310,8 +1285,8 @@ const I18N = {
       allFlows: "அனைத்தும்"
     },
     overview: {
-      kpi1: "செயலில் உள்ள ஆவணங்கள்", kpi1Foot: "+14.2% கடந்த மாதத்தை விட",
-      kpi2HR: "தேர்ந்தெடுக்கப்பட்டவர்கள்", kpi2Other: "தானியங்கி வகைப்படுத்தல்", kpi2Foot: "சரியான துறைக்கு அனுப்பப்பட்டது",
+      kpi1: "செயலில் உள்ள ஆவணங்கள்", kpi1Foot: "Demo dataset கடந்த மாதத்தை விட",
+      kpi2HR: "பெறப்பட்ட மனிதவள ஆவணங்கள்", kpi2Other: "தானியங்கி வகைப்படுத்தல்", kpi2Foot: "சரியான துறைக்கு அனுப்பப்பட்டது",
       kpi3: "நடவடிக்கை தேவைப்படுபவை", kpi3Foot: "குழுவின் ஒப்புதல் தேவை",
       kpi4: "தடுக்கப்பட்ட நகல்கள் / Spam", kpi4Foot: "ரூ. 1.48M இழப்பு தடுக்கப்பட்டது",
       pipeTitle: "தானியங்கி ஆவண ஆளுமை ஓட்டம்", pipeBadge: "4 வழிகளும் செயலில் உள்ளன",
@@ -1336,20 +1311,7 @@ const I18N = {
       ch1: "நிறுவன மின்னஞ்சல் (Email)", ch2: "பகிரப்பட்ட கோப்புறை (Folder)", ch3: "இணைய பதிவேற்றம் (Portal)", ch4: "வெளிப்புற API இணைப்பு",
       stConnected: "இணைக்கப்பட்டது", stWatching: "கண்காணிக்கிறது", stActive: "செயலில்", stOnline: "இணையத்தில்"
     },
-    hr: {
-      title: "HR விண்ணப்பத் தேர்வு & வேலை தகுதிகள்",
-      sub: "ஒவ்வொரு பதவிக்கும் தேவையான திறன்களை உள்ளிடவும் — 70% க்கு மேல் பொருந்தும் CVs தானாக தேர்ந்தெடுக்கப்படும்",
-      vacanciesTitle: "தற்போதைய வேலை வாய்ப்புகள் & முக்கிய தகுதிகள்",
-      vacanciesSub: "வரும் CVs இந்த தகுதிகளுடன் ஒப்பிடப்பட்டு மதிப்பெண் வழங்கப்படும் (திறன்கள் 50% • அனுபவம் 30% • கல்வி 20%)",
-      addJobBtn: "+ புதிய பதவியை சேர்க்கவும்",
-      formTitle: "புதிய வேலை தகுதி விவரத்தை உருவாக்கவும்",
-      fRole: "பதவியின் பெயர் *", fExp: "குறைந்தபட்ச அனுபவம் *", fEdu: "கல்வித் தகுதி *", fSkills: "அவசியமான திறன்கள் (கமாவுடன் பிரிக்கவும்) *",
-      saveJobBtn: "சேமி", cancelBtn: "ரத்து செய்",
-      filterBtn: "CVs வடிகட்டு", viewingBtn: "தேர்ந்தெடுத்த CVs", reqSkillsLabel: "தேவையான திறன்கள்:",
-      cutoffTitle: "தானியங்கி தகுதி வரம்பு: 70% பொருத்தம்",
-      showAllBtn: "அனைத்து பதவிகளும்", shortlisted: "தேர்ந்தெடுக்கப்பட்டவை (≥70%)", archived: "நிராகரிக்கப்பட்டவை (<70%)",
-      schedBtn: "நேர்காணல் ஒதுக்கு", scheduledBtn: "ஒதுக்கப்பட்டது", archivedBadge: "தானாக ஒதுக்கப்பட்டது"
-    },
+    hr: { title: "மனிதவள ஆவண மேலாண்மை", sub: "மனிதவளத் துறைக்கு தானாக அனுப்பப்பட்ட ஆவணங்கள்", received: "பெறப்பட்ட ஆவணங்கள்", confidence: "OCR நம்பகத்தன்மை", type: "ஆவண வகை" },
     approvals: {
       title: "நிதி ஒப்புதல்கள் & அங்கீகார அமைப்பு",
       sub: "நிறுவன செலவுக் கொள்கைக்கு ஏற்ப தானியங்கி பல-நிலை ஒப்புதல்",
@@ -1381,7 +1343,7 @@ const I18N = {
     },
     status: {
       "Pending Approval": "ஒப்புதலுக்காக காத்திருக்கிறது", "Approved": "ஒப்புதல் அளிக்கப்பட்டது", "Rejected": "நிராகரிக்கப்பட்டது",
-      "Shortlisted": "தேர்ந்தெடுக்கப்பட்டது", "Duplicate Blocked": "நகல் தடுக்கப்பட்டது", "In Review": "பரிசீலனையில்",
+      "Received": "பெறப்பட்டது", "Duplicate Blocked": "நகல் தடுக்கப்பட்டது", "In Review": "பரிசீலனையில்",
       "Verified": "சரிபார்க்கப்பட்டது", "Needs Routing": "வழிப்படுத்தல் தேவை", "Auto-Rejected": "தானாக நிராகரிக்கப்பட்டது"
     }
   }
@@ -1395,9 +1357,44 @@ let chosenLoginDept = "HR";
 let loggedUser = null;
 let currentScope = "HR";
 let currentTab = "overview";
-let selectedJobFilter = "ALL";
+
 let workflowDeptFilter = "ALL";
-let studioLocked = false;
+let studioDocId = null;
+const studioStates = new Map();
+const studioEscape = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const studioEligible = () => DOCS.filter(d => (currentScope === 'ALL' || d.dept === currentScope) && !['REJECTED','UNASSIGNED'].includes(d.dept) && !['Duplicate Blocked','Auto-Rejected','Rejected'].includes(d.status));
+const studioLabels = {
+ EN:['Select document','Illustrative document preview','No eligible documents','Confirmed (demo)','Sample only — not actual OCR','Document type','Reference','Document value / details','No extracted content available for this upload','Confirm sample fields'],
+ SI:['ලේඛනය තෝරන්න','ආදර්ශ ලේඛන පෙරදසුන','සුදුසු ලේඛන නොමැත','තහවුරු කළා (ආදර්ශ)','ආදර්ශ දත්ත පමණි — සැබෑ OCR නොවේ','ලේඛන වර්ගය','යොමුව','ලේඛන අගය / විස්තර','මෙම ගොනුව සඳහා උපුටාගත් දත්ත නොමැත','ආදර්ශ ක්ෂේත්‍ර තහවුරු කරන්න'],
+ TA:['ஆவணத்தைத் தேர்ந்தெடுக்கவும்','மாதிரி ஆவண முன்னோட்டம்','தகுதியான ஆவணங்கள் இல்லை','உறுதிப்படுத்தப்பட்டது (மாதிரி)','மாதிரி மட்டும் — உண்மையான OCR அல்ல','ஆவண வகை','குறிப்பு','ஆவண மதிப்பு / விவரங்கள்','இந்த பதிவேற்றத்திற்கு பிரித்தெடுத்த தரவு இல்லை','மாதிரி புலங்களை உறுதிப்படுத்தவும்']
+};
+const studioTypes = {HR:['CV / Job Application','CV / රැකියා අයදුම්පත','CV / வேலை விண்ணப்பம்'],FINANCE:['Invoice / Billing','ඉන්වොයිසය / බිල්පත','விலைப்பட்டியல்'],PROCUREMENT:['Purchase Order','මිලදී ගැනීමේ ඇණවුම','கொள்முதல் ஆணை'],LEGAL:['Lease / Agreement','බදු ගිවිසුම','குத்தகை ஒப்பந்தம்'],OPERATIONS:['Waybill / Cargo Receipt','භාණ්ඩ ප්‍රවාහන ලේඛනය','சரக்கு ரசீது'],IT:['Service Renewal','සේවා අලුත් කිරීම','சேவை புதுப்பித்தல்']};
+const studioSeedIds = new Set(['DOC-4101','DOC-4102','DOC-4103','DOC-4104','DOC-2041','DOC-8832','DOC-3101','DOC-5514','DOC-4105','DOC-4106','DOC-8109']);
+function studioFields(d) {
+ const lang = ['EN','SI','TA'].indexOf(uiLang), l=studioLabels[uiLang];
+ const type=(studioTypes[d.dept] || ['Document'])[0];
+ const fields=[[l[5],type],[l[6],d.id]];
+ const extra={
+ 'DOC-4103':[['Applicant name','අයදුම්කරු','விண்ணப்பதாரர்','සුනිල් ජයසිංහ'],['Education','අධ්‍යාපනය','கல்வி','BSc Computer Science'],['Skills','කුසලතා','திறன்கள்','Java, SQL']],
+ 'DOC-4104':[['Applicant name','අයදුම්කරු','விண்ணப்பதாரர்','சுதர்சன் சிவலிங்கம்'],['Education','අධ්‍යාපනය','கல்வி','BSc Statistics'],['Skills','කුසලතා','திறன்கள்','Excel, Python']],
+ 'DOC-3101':[['Applicant name','අයදුම්කරු','விண்ணப்பதாரர்','Dilani Weerasinghe'],['Education','අධ්‍යාපනය','கல்வி','BSc Management'],['Skills','කුසලතා','திறன்கள்','Excel, Communication']],
+ 'DOC-2041':[['Billed entity','බිල්පත් ලබන්නා','பில் பெறுபவர்','Lanka Textile Holdings (Biyagama)'],['Invoice date','ඉන්වොයිස් දිනය','விலைப்பட்டியல் தேதி','2026-11-04'],['VAT amount','VAT මුදල','VAT தொகை','LKR 189,000']],
+ 'DOC-5514':[['Supplier','සැපයුම්කරු','விநியோகஸ்தர்','Lanka Yarn'],['Order type','ඇණවුම් වර්ගය','ஆணை வகை','Purchase order']],
+ 'DOC-4105':[['Agreement type','ගිවිසුම් වර්ගය','ஒப்பந்த வகை','Lease deed']],
+ 'DOC-4106':[['Waybill reference','ප්‍රවාහන යොමුව','சரக்கு குறிப்பு','91']],
+ 'DOC-8109':[['Service','සේවාව','சேவை','AWS Enterprise renewal']]
+ }[d.id] || [];
+ fields.push(...extra.map(a=>[a[lang],a[3]]));
+ if(d.dept !== 'HR') fields.push([l[7],d.value]);
+ return fields;
+}
+function openStudioDocument(id) {
+ if (!studioEligible().some(d=>d.id===id)) {showToast('Document unavailable for verification','!');return;}
+ studioDocId=id; closeInspector(); switchTab('studio');
+}
+function selectStudioDocument(id){if(studioEligible().some(d=>d.id===id)){studioDocId=id;renderActiveView();}}
+function editStudioField(i,value){const state=studioStates.get(studioDocId);if(state&&!state.locked)state.values[i]=value;}
+
 
 const T = () => I18N[uiLang];
 
@@ -1419,11 +1416,11 @@ const PROJECT_MEMBERS = {
 let DOCS = [
   { id: "DOC-4101", title: "ලංකා_ට්‍රාන්ස්පෝට්_ඉන්වොයිසය.pdf", dept: "FINANCE", channel: "Corporate Inbox", hash: "c41e77a09f1d...2b9d", value: "LKR 215,000", stage: 1, stages: ["Dept Manager", "Finance Head"], status: "Pending Approval", accuracy: 96, time: "12 mins ago", actor: "Auto-Gatekeeper", lang: "SI" },
   { id: "DOC-4102", title: "யாழ்_கடல்_உணவு_விலைப்பட்டியல்.pdf", dept: "FINANCE", channel: "Partner API", hash: "7ad0e3154b82...a41c", value: "LKR 98,500", stage: 1, stages: ["Dept Manager", "Finance Head"], status: "Pending Approval", accuracy: 94, time: "40 mins ago", actor: "Auto-Gatekeeper", lang: "TA" },
-  { id: "DOC-4103", title: "සුනිල්_ජයසිංහ_CV.pdf", dept: "HR", channel: "Web Portal", hash: "2f90bd4411c9...e712", value: "88% Match", stage: 1, stages: ["Auto-Screened", "HR Interview"], status: "Shortlisted", accuracy: 95, time: "1 hr ago", actor: "Nimali Fernando", lang: "SI" },
-  { id: "DOC-4104", title: "சுதர்சன்_சிவலிங்கம்_CV.pdf", dept: "HR", channel: "Corporate Inbox", hash: "b6c81d0988a4...30fe", value: "81% Match", stage: 1, stages: ["Auto-Screened", "HR Interview"], status: "Shortlisted", accuracy: 93, time: "2 hrs ago", actor: "Nimali Fernando", lang: "TA" },
+  { id: "DOC-4103", title: "සුනිල්_ජයසිංහ_CV.pdf", dept: "HR", channel: "Web Portal", hash: "2f90bd4411c9...e712", value: "CV / Job Application", stage: 1, stages: ["OCR Extracted", "HR Received"], status: "Received", accuracy: 95, time: "1 hr ago", actor: "Nimali Fernando", lang: "SI" },
+  { id: "DOC-4104", title: "சுதர்சன்_சிவலிங்கம்_CV.pdf", dept: "HR", channel: "Corporate Inbox", hash: "b6c81d0988a4...30fe", value: "CV / Job Application", stage: 1, stages: ["OCR Extracted", "HR Received"], status: "Received", accuracy: 93, time: "2 hrs ago", actor: "Nimali Fernando", lang: "TA" },
   { id: "DOC-2041", title: "Apex_Logistics_INV-2041.pdf", dept: "FINANCE", channel: "Corporate Inbox", hash: "a3f9c812e401...c71e", value: "LKR 1,239,000", stage: 2, stages: ["Dept Manager", "Finance Head", "Board Director"], status: "Pending Approval", accuracy: 98, time: "10 mins ago", actor: "Rohan Jayasuriya", lang: "EN" },
   { id: "DOC-8832", title: "CloudScale_Q4_Billing.pdf", dept: "FINANCE", channel: "Partner API", hash: "5be2109a33f7...09d4", value: "LKR 340,000", stage: 1, stages: ["Dept Manager", "Finance Head"], status: "Approved", accuracy: 99, time: "42 mins ago", actor: "Rohan Jayasuriya", lang: "EN" },
-  { id: "DOC-3101", title: "Dilani_Weerasinghe_CV.pdf", dept: "HR", channel: "Corporate Inbox", hash: "d81c44b019e2...77ab", value: "92% Match", stage: 1, stages: ["Auto-Screened", "HR Interview"], status: "Shortlisted", accuracy: 98, time: "1 hr ago", actor: "Nimali Fernando", lang: "EN" },
+  { id: "DOC-3101", title: "Dilani_Weerasinghe_CV.pdf", dept: "HR", channel: "Corporate Inbox", hash: "d81c44b019e2...77ab", value: "CV / Job Application", stage: 1, stages: ["OCR Extracted", "HR Received"], status: "Received", accuracy: 98, time: "1 hr ago", actor: "Nimali Fernando", lang: "EN" },
   { id: "DOC-5513", title: "Ceylon_Packaging_PO-7710.png", dept: "PROCUREMENT", channel: "Shared Folder", hash: "4071b3ff8810...992c", value: "LKR 186,400", stage: 0, stages: ["Gatekeeper Block"], status: "Duplicate Blocked", accuracy: 97, time: "4 hrs ago", actor: "Auto-Gatekeeper", lang: "EN" },
   { id: "DOC-5514", title: "Lanka_Yarn_Supplier_PO.pdf", dept: "PROCUREMENT", channel: "Corporate Inbox", hash: "31ef992055d1...12ab", value: "LKR 620,000", stage: 1, stages: ["Procurement Lead", "Finance"], status: "Pending Approval", accuracy: 94, time: "5 hrs ago", actor: "Kasun Perera", lang: "EN" },
   { id: "DOC-4105", title: "බද්ධ_ගිවිසුම_සහතිකය.pdf", dept: "LEGAL", channel: "Shared Folder", hash: "e0173a5c72b4...9d28", value: "Lease Deed", stage: 1, stages: ["Legal Review", "Sign-Off"], status: "In Review", accuracy: 92, time: "3 hrs ago", actor: "Dilrukshi Silva", lang: "SI" },
@@ -1460,14 +1457,14 @@ let WORKFLOW_LOGS = [
   },
   {
     wfId: "WF-902", docId: "DOC-4103", docTitle: "සුනිල්_ජයසිංහ_CV.pdf", lang: "SI",
-    source: "Web Portal", fromDept: "HR", toDept: "IT",
-    summary: "Sinhala CV scored 88% in HR ATS → Shortlisted & shared with IT Lead for technical interview",
+    source: "Web Portal", fromDept: "OPERATIONS", toDept: "HR",
+    summary: "Sinhala CV extracted and classified → Routed to HR",
     status: "Completed", updated: "1 hr ago",
     steps: [
-      { title: "1. Career Portal", desc: "Uploaded by candidate", state: "done" },
-      { title: "2. Sinhala OCR + ATS", desc: "88% Match (≥70% cutoff)", state: "done" },
-      { title: "3. HR Shortlist", desc: "Confirmed by Nimali F.", state: "done" },
-      { title: "4. IT Panel Handoff", desc: "Interview scheduled", state: "done" }
+      { title: "1. Career Portal", desc: "Received through portal", state: "done" },
+      { title: "2. Sinhala OCR + Classification", desc: "Document type: CV", state: "done" },
+      { title: "3. Department Routing", desc: "Confirmed by Nimali F.", state: "done" },
+      { title: "4. HR Document Receipt", desc: "Document received", state: "done" }
     ]
   },
   {
@@ -1496,19 +1493,7 @@ let WORKFLOW_LOGS = [
   }
 ];
 
-let JOB_ROLES = [
-  { id: "JOB-01", title: "Senior Backend Engineer", minExp: "3+ Years", education: "BSc in Computer Science / Software Engineering", keywords: ["Java 21", "Spring Boot", "Microservices", "MongoDB", "Docker", "AWS"] },
-  { id: "JOB-02", title: "Enterprise Data Analyst", minExp: "2+ Years", education: "BSc in Statistics / Data Science", keywords: ["SQL", "Power BI", "Python", "Statistics", "Tableau"] }
-];
 
-let CANDIDATES = [
-  { name: "Dilani Weerasinghe", role: "Senior Backend Engineer", exp: "5 yrs", edu: "BSc Computer Science", score: 92, matched: ["Java 21", "Spring Boot", "Microservices", "AWS"], missing: ["Docker"], lang: "EN", scheduled: false },
-  { name: "සුනිල් ජයසිංහ", role: "Senior Backend Engineer", exp: "3 yrs", edu: "BSc Computer Science", score: 88, matched: ["Java 21", "Spring Boot", "Docker", "AWS"], missing: ["Microservices"], lang: "SI", scheduled: false },
-  { name: "Kavindu Rajapaksa", role: "Enterprise Data Analyst", exp: "4 yrs", edu: "BSc Statistics", score: 84, matched: ["SQL", "Power BI", "Python", "Statistics"], missing: ["Tableau"], lang: "EN", scheduled: false },
-  { name: "சுதர்சன் சிவலிங்கம்", role: "Enterprise Data Analyst", exp: "3 yrs", edu: "BSc Statistics", score: 81, matched: ["SQL", "Python", "Statistics", "Power BI"], missing: ["Tableau"], lang: "TA", scheduled: false },
-  { name: "Tharushi Gunasekara", role: "Enterprise Data Analyst", exp: "1 yr", edu: "Diploma in IT", score: 54, matched: ["SQL"], missing: ["Power BI", "Python", "Statistics"], lang: "EN", scheduled: false },
-  { name: "Sahan Mendis", role: "Senior Backend Engineer", exp: "2 yrs", edu: "HND Computing", score: 41, matched: ["Docker"], missing: ["Java 21", "Spring Boot", "MongoDB"], lang: "EN", scheduled: false }
-];
 
 const LANG_META = {
   EN: { b: "EN", c: "lang-en", n: "English", conf: 99, col: "#2563EB" },
@@ -1691,7 +1676,7 @@ function renderCmdResults() {
   ].filter(a => !q || a.label.toLowerCase().includes(q) || a.tag.toLowerCase().includes(q));
 
   const matchingDocs = DOCS.filter(d => {
-    const scopeOk = currentScope === "ALL" ? d.dept !== "REJECTED" : d.dept === currentScope;
+    const scopeOk = currentScope === "ALL" ? true : d.dept === currentScope;
     return scopeOk && (!q || d.title.toLowerCase().includes(q) || d.id.toLowerCase().includes(q) || d.actor.toLowerCase().includes(q));
   }).slice(0, 6);
 
@@ -1708,7 +1693,7 @@ function renderCmdResults() {
     ${matchingDocs.length ? `<div class="cmd-group-label">Documents (${matchingDocs.length})</div>` : ""}
     ${matchingDocs.map(d => `
       <div class="cmd-item" onclick="closeCmd(); openInspector('${d.id}')">
-        <span><strong>${d.title}</strong>${langBadge(d)} <span style="color:var(--text-muted);font-size:11.5px;">• ${d.value}</span></span>
+        <span><strong>${studioEscape(d.title)}</strong>${langBadge(d)} <span style="color:var(--text-muted);font-size:11.5px;">• ${d.value}</span></span>
         <span class="badge ${badgeFor(d.status)}">${trStatus(d.status)}</span>
       </div>
     `).join("")}
@@ -1719,7 +1704,7 @@ function renderCmdResults() {
 // ==================== SLIDE-OVER DOCUMENT INSPECTOR DRAWER ====================
 function openInspector(docId) {
   const doc = DOCS.find(d => d.id === docId);
-  if (!doc) return;
+  if (!doc || !canSee(doc)) return;
   const t = T();
   const lm = LANG_META[doc.lang] || LANG_META.EN;
 
@@ -1728,7 +1713,7 @@ function openInspector(docId) {
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border);">
         <div>
           <span class="mono" style="font-size:11.5px;color:var(--primary);font-weight:600;">${doc.id}</span>
-          <h3 style="font-size:16px;font-weight:700;margin-top:2px;word-break:break-word;">${doc.title}${langBadge(doc)}</h3>
+          <h3 style="font-size:16px;font-weight:700;margin-top:2px;word-break:break-word;">${studioEscape(doc.title)}${langBadge(doc)}</h3>
         </div>
         <button class="btn btn-ghost" style="padding:4px 9px;" onclick="closeInspector()">✕</button>
       </div>
@@ -1744,7 +1729,7 @@ function openInspector(docId) {
           <strong>${t.depts[doc.dept] || doc.dept}</strong>
         </div>
         <div class="meta-cell">
-          <small>Value / Score</small>
+          <small>Value / Document Type</small>
           <strong class="tabular">${doc.value}</strong>
         </div>
         <div class="meta-cell">
@@ -1753,7 +1738,7 @@ function openInspector(docId) {
         </div>
         <div class="meta-cell">
           <small>OCR Confidence (${lm.n})</small>
-          <strong class="tabular">${doc.accuracy}%</strong>
+          <strong class="tabular">${doc.accuracy == null ? "Not processed" : doc.accuracy+"%"}</strong>
         </div>
       </div>
 
@@ -1769,11 +1754,11 @@ function openInspector(docId) {
       <div style="display:grid;gap:10px;border-left:2px solid var(--border);margin-left:8px;padding-left:14px;margin-top:8px;">
         <div>
           <strong style="font-size:12.5px;display:block;">Ingested via ${doc.channel}</strong>
-          <span style="font-size:11.5px;color:var(--text-muted);">Fingerprinted & verified unique by Auto-Gatekeeper</span>
+          <span style="font-size:11.5px;color:var(--text-muted);">Illustrative intake event; actual processing not verified</span>
         </div>
         <div>
           <strong style="font-size:12.5px;display:block;">Trilingual OCR & Classification (${lm.n})</strong>
-          <span style="font-size:11.5px;color:var(--text-muted);">Extracted at ${doc.accuracy}% confidence → Routed to ${t.depts[doc.dept] || doc.dept}</span>
+          <span style="font-size:11.5px;color:var(--text-muted);">Demo OCR: ${doc.accuracy == null ? "Not processed" : doc.accuracy+"%"} → Department: ${t.depts[doc.dept] || doc.dept}</span>
         </div>
         <div>
           <strong style="font-size:12.5px;display:block;">Last Updated by ${doc.actor}</strong>
@@ -1787,7 +1772,7 @@ function openInspector(docId) {
         <button class="btn btn-emerald" style="flex:1;" onclick="handleDecision('${doc.id}','Approved'); openInspector('${doc.id}')">${t.approvals.approve}</button>
         <button class="btn btn-rose-soft" style="flex:1;" onclick="handleDecision('${doc.id}','Rejected'); openInspector('${doc.id}')">${t.approvals.reject}</button>
       ` : ""}
-      <button class="btn btn-primary" style="flex:1;" onclick="closeInspector(); switchTab('studio')">Open in Verification Studio</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="openStudioDocument('${doc.id}')">Open in Verification Studio</button>
     </div>
   `;
 
@@ -1873,6 +1858,8 @@ function loginProjectMember(memberId) {
 
 // ==================== WORKSPACE LAUNCH & NAVIGATION ====================
 function launchWorkspace(user) {
+  studioDocId = null;
+  // Preserve demo verification state across role switches.
   loggedUser = user;
   currentScope = user.dept;
   currentTab = "overview";
@@ -1915,6 +1902,8 @@ function renderWorkspaceChrome() {
 }
 
 function changeAdminScope(scope) {
+  if (!loggedUser?.isSystemAdmin || !["ALL",...Object.keys(DEPT_DEFAULTS)].includes(scope)) return;
+  closeInspector(); closeCmd();
   currentScope = scope;
   renderWorkspaceChrome();
   buildNavigation();
@@ -1923,6 +1912,7 @@ function changeAdminScope(scope) {
 
 function signOut() {
   const wasAdmin = loggedUser?.isSystemAdmin;
+  closeInspector(); closeCmd();
   loggedUser = null;
   document.getElementById("workspaceScreen").style.display = "none";
   if (wasAdmin) {
@@ -1938,19 +1928,20 @@ function toggleTheme() {
 }
 
 function exportAuditCSV() {
-  const docs = filteredDocs();
+  const docs = currentTab === "records" ? recordMatches(filteredDocs()) : filteredDocs();
   const rows = [
-    ["Document_ID", "Title", "Department", "Language", "Channel", "SHA256_Hash", "Value_Or_Score", "Status", "Last_Actor"],
+    ["Document_ID", "Title", "Department", "Language", "Channel", "SHA256_Hash", "Value_Or_Document_Type", "Status", "Last_Actor"],
     ...docs.map(d => [d.id, d.title, d.dept, d.lang, d.channel, d.hash, d.value, d.status, d.actor])
   ];
-  const csvContent = "data:text/csv;charset=utf-8," + rows.map(r => r.join(",")).join("\n");
-  const encodedUri = encodeURI(csvContent);
+  const csvContent = "\uFEFF" + rows.map(r => r.map(csvCell).join(",")).join("\r\n");
+  const encodedUri = URL.createObjectURL(new Blob([csvContent],{type:"text/csv;charset=utf-8"}));
   const link = document.createElement("a");
   link.setAttribute("href", encodedUri);
   link.setAttribute("download", `DocuMind_${currentScope}_Audit_Report.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  setTimeout(()=>URL.revokeObjectURL(encodedUri),1000);
   showToast(`Exported DocuMind_${currentScope}_Audit_Report.csv`);
 }
 
@@ -1974,14 +1965,14 @@ function buildNavigation() {
   ];
 
   if (currentScope === "ALL" || currentScope === "HR") {
-    items.push({ id: "hr", icon: ICON.hr, label: t.nav.hr, badge: CANDIDATES.filter(c => c.score >= 70).length });
+    items.push({ id: "hr", icon: ICON.hr, label: t.nav.hr, badge: DOCS.filter(d => d.dept === "HR").length });
   }
   if (currentScope === "ALL" || currentScope === "FINANCE") {
     const pendingFin = DOCS.filter(d => d.dept === "FINANCE" && d.status === "Pending Approval").length;
     items.push({ id: "approvals", icon: ICON.approvals, label: t.nav.approvals, badge: pendingFin });
   }
 
-  items.push({ id: "studio", icon: ICON.studio, label: t.nav.studio, badge: studioLocked ? 0 : 1 });
+  items.push({ id: "studio", icon: ICON.studio, label: t.nav.studio, badge: studioEligible().filter(d => studioSeedIds.has(d.id) && !studioStates.get(d.id)?.locked).length });
 
   if (loggedUser.isSystemAdmin) {
     items.push({ id: "workflow", icon: ICON.workflow, label: t.nav.workflow, badge: WORKFLOW_LOGS.length });
@@ -2015,7 +2006,7 @@ function setWorkflowFilter(dept) { workflowDeptFilter = dept; renderActiveView()
 
 function filteredDocs() {
   return DOCS.filter(d => {
-    const scopeMatch = currentScope === "ALL" ? (d.dept !== "REJECTED") : (d.dept === currentScope);
+    const scopeMatch = currentScope === "ALL" ? true : (d.dept === currentScope);
     const langMatch = docLangFilter === "ALL" || d.lang === docLangFilter;
     return scopeMatch && langMatch;
   });
@@ -2045,9 +2036,9 @@ function renderActiveView() {
     document.getElementById("crumbView").textContent = t.nav.overview;
     document.getElementById("viewHeading").textContent = `${t.deptFull[currentScope]} — ${t.nav.overview}`;
 
-    const total = currentScope === "ALL" ? 1428 : docs.length * 36;
+    const total = docs.length;
     const pending = docs.filter(d => d.status.includes("Pending") || d.status.includes("Review")).length;
-    const blocked = currentScope === "ALL" ? 38 : 5;
+    const blocked = docs.filter(d=>["Duplicate Blocked","Auto-Rejected"].includes(d.status)).length;
 
     const c = { EN: 0, SI: 0, TA: 0 };
     docs.forEach(d => { if (c[d.lang] !== undefined) c[d.lang]++; });
@@ -2056,7 +2047,7 @@ function renderActiveView() {
     body.innerHTML = `
       <div class="kpi-row">
         <div class="card">
-          <div class="kpi-top"><span>${ov.kpi1}</span><span class="badge b-green">+14.2%</span></div>
+          <div class="kpi-top"><span>${ov.kpi1}</span><span class="badge b-green">Demo dataset</span></div>
           <div class="kpi-main">
             <div class="kpi-val">${total.toLocaleString()}</div>
             ${sparkline([18, 22, 21, 26, 29, 34], "#2563EB")}
@@ -2064,9 +2055,9 @@ function renderActiveView() {
           <div class="kpi-foot">${ov.kpi1Foot}</div>
         </div>
         <div class="card">
-          <div class="kpi-top"><span>${currentScope === 'HR' ? ov.kpi2HR : ov.kpi2Other}</span><span class="badge b-indigo">SLA 4.2s</span></div>
+          <div class="kpi-top"><span>${currentScope === 'HR' ? ov.kpi2HR : ov.kpi2Other}</span><span class="badge b-indigo">Sample</span></div>
           <div class="kpi-main">
-            <div class="kpi-val">${currentScope === 'HR' ? '84' : '98.4%'}</div>
+            <div class="kpi-val">${currentScope === 'HR' ? DOCS.filter(d => d.dept === 'HR').length : (docs.filter(d=>Number.isFinite(d.accuracy)).length ? (docs.filter(d=>Number.isFinite(d.accuracy)).reduce((a,d)=>a+d.accuracy,0)/docs.filter(d=>Number.isFinite(d.accuracy)).length).toFixed(1)+'%' : '—')}</div>
             ${sparkline([91, 93, 94, 96, 97, 98.4], "#10B981")}
           </div>
           <div class="kpi-foot">${ov.kpi2Foot}</div>
@@ -2129,7 +2120,7 @@ function renderActiveView() {
             ${docs.slice(0, 5).map(d => `
               <div onclick="openInspector('${d.id}')" style="display:flex;align-items:center;justify-content:space-between;padding:9px 6px;border-bottom:1px solid var(--border);gap:8px;cursor:pointer;border-radius:6px;" onmouseover="this.style.background='var(--surface-subtle)'" onmouseout="this.style.background='transparent'">
                 <div style="min-width:0;">
-                  <strong style="font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.title}${langBadge(d)}</strong>
+                  <strong style="font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${studioEscape(d.title)}${langBadge(d)}</strong>
                   <span style="font-size:11px;color:var(--text-muted);">${d.channel} • ${d.time}</span>
                 </div>
                 <span class="badge ${badgeFor(d.status)}">${trStatus(d.status)}</span>
@@ -2157,7 +2148,7 @@ function renderActiveView() {
       <div class="kpi-row">
         <div class="card">
           <div class="kpi-top"><span>${wf.kpiExchanged}</span><span class="badge b-indigo">6 Depts</span></div>
-          <div class="kpi-main"><div class="kpi-val">${WORKFLOW_LOGS.length + 142}</div></div>
+          <div class="kpi-main"><div class="kpi-val">${visibleFlows.length}</div></div>
           <div class="kpi-foot">Inter-departmental document flows</div>
         </div>
         <div class="card">
@@ -2168,7 +2159,7 @@ function renderActiveView() {
         <div class="card">
           <div class="kpi-top"><span>${wf.kpiCompleted}</span><span class="badge b-green">Verified</span></div>
           <div class="kpi-main"><div class="kpi-val">${doneCount + 139}</div></div>
-          <div class="kpi-foot">100% SHA-256 audit sealed</div>
+          <div class="kpi-foot">Illustrative workflow history</div>
         </div>
         <div class="card">
           <div class="kpi-top"><span>${wf.kpiBlocked}</span><span class="badge b-rose">Gatekeeper</span></div>
@@ -2231,7 +2222,7 @@ function renderActiveView() {
     body.innerHTML = `
       <div class="grid-2">
         <div class="card">
-          <input type="file" id="realFileInput" style="display:none;" accept=".pdf,.png,.jpg,.jpeg" onchange="handleRealFileUpload(this)">
+          <input type="file" id="realFileInput" style="display:none;" multiple accept=".pdf,.png,.jpg,.jpeg" onchange="handleRealFileUpload(this)">
           <div class="upload-box" id="dropZone"
                onclick="document.getElementById('realFileInput').click()"
                ondragover="event.preventDefault(); this.classList.add('dragover')"
@@ -2246,7 +2237,7 @@ function renderActiveView() {
 
           <span class="section-label">${ik.simLabel}</span>
           <div class="sim-bar">
-            <button class="btn btn-primary" onclick="simulateIngest('VALID')">${currentScope === 'HR' ? ik.btnValidHR : ik.btnValidInv}</button>
+            <button class="btn btn-primary" onclick="simulateIngest('VALID')">${currentScope === 'HR' ? ik.btnValidHR : ['ALL','FINANCE'].includes(currentScope) ? ik.btnValidInv : ({EN:'Simulate department document',SI:'දෙපාර්තමේන්තු ලේඛනයක් අනුකරණය කරන්න',TA:'துறை ஆவணத்தை உருவகப்படுத்தவும்'}[uiLang])}</button>
             <button class="btn btn-rose-soft" onclick="simulateIngest('DUPLICATE')">${ik.btnDup}</button>
             <button class="btn btn-ghost" onclick="simulateIngest('SPAM')">${ik.btnSpam}</button>
             <button class="btn btn-ghost" onclick="simulateLang('SI')"><span class="lang-tag lang-si" style="margin:0">සිං</span> ${ik.btnSI}</button>
@@ -2271,7 +2262,7 @@ function renderActiveView() {
               <span class="badge b-green">${ik.stActive}</span>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);">
-              <div><strong style="font-size:13px;">${ik.ch4}</strong><span class="mono" style="display:block;font-size:11.5px;color:var(--text-muted);margin-top:2px;">POST /api/v2/ingest/webhook</span></div>
+              <div><strong style="font-size:13px;">${ik.ch4}</strong><span class="mono" style="display:block;font-size:11.5px;color:var(--text-muted);margin-top:2px;">/api/v1/ — planned integration</span></div>
               <span class="badge b-green">${ik.stOnline}</span>
             </div>
           </div>
@@ -2285,114 +2276,9 @@ function renderActiveView() {
     document.getElementById("crumbView").textContent = t.nav.hr;
     document.getElementById("viewHeading").textContent = hr.title;
 
-    const visibleCandidates = selectedJobFilter === "ALL"
-      ? CANDIDATES
-      : CANDIDATES.filter(c => c.role === selectedJobFilter);
-
-    const shortlistedCount = visibleCandidates.filter(c => c.score >= 70).length;
-    const archivedCount = visibleCandidates.filter(c => c.score < 70).length;
-
-    body.innerHTML = `
-      <div class="card" style="margin-bottom:18px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
-          <div>
-            <h3 style="font-size:14.5px;font-weight:700;">${hr.vacanciesTitle}</h3>
-            <span style="font-size:12px;color:var(--text-muted);">${hr.vacanciesSub}</span>
-          </div>
-          <button class="btn btn-primary" onclick="toggleJobForm()">${hr.addJobBtn}</button>
-        </div>
-
-        <div id="newJobFormBox" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;">
-          <strong style="display:block;font-size:13px;margin-bottom:10px;color:var(--primary);">${hr.formTitle}</strong>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px;">
-            <div>
-              <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:4px;">${hr.fRole}</label>
-              <input type="text" id="jobTitleInput" class="input-box" placeholder="Cloud DevOps Engineer">
-            </div>
-            <div>
-              <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:4px;">${hr.fExp}</label>
-              <input type="text" id="jobExpInput" class="input-box" placeholder="3+ Years">
-            </div>
-            <div>
-              <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:4px;">${hr.fEdu}</label>
-              <input type="text" id="jobEduInput" class="input-box" placeholder="BSc in IT / Computer Science">
-            </div>
-          </div>
-          <div style="margin-bottom:12px;">
-            <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:4px;">${hr.fSkills}</label>
-            <input type="text" id="jobSkillsInput" class="input-box" placeholder="Kubernetes, AWS, Terraform, Linux, CI/CD">
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn btn-emerald" onclick="saveNewJobRole()">${hr.saveJobBtn}</button>
-            <button class="btn btn-ghost" onclick="toggleJobForm()">${hr.cancelBtn}</button>
-          </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px;">
-          ${JOB_ROLES.map(job => `
-            <div style="border:1px solid ${selectedJobFilter === job.title ? 'var(--primary)' : 'var(--border)'};border-radius:9px;padding:14px;background:${selectedJobFilter === job.title ? 'var(--primary-soft)' : 'var(--bg)'};">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px;">
-                <div>
-                  <strong style="font-size:13.5px;display:block;">${job.title}</strong>
-                  <span style="font-size:11.5px;color:var(--text-muted);">${job.minExp} • ${job.education}</span>
-                </div>
-                <button class="btn ${selectedJobFilter === job.title ? 'btn-primary' : 'btn-ghost'}" style="padding:4px 9px;font-size:11px;min-height:28px;" onclick="filterByJob('${job.title}')">
-                  ${selectedJobFilter === job.title ? hr.viewingBtn : hr.filterBtn}
-                </button>
-              </div>
-              <div style="margin-top:6px;">
-                ${job.keywords.map(k => `<span class="chip">${k}</span>`).join("")}
-              </div>
-            </div>
-          `).join("")}
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <strong style="font-size:13px;">${hr.cutoffTitle}</strong>
-          ${selectedJobFilter !== 'ALL' ? `<span class="badge b-indigo">${selectedJobFilter}</span>` : ''}
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          ${selectedJobFilter !== 'ALL' ? `<button class="btn btn-ghost" style="padding:4px 9px;font-size:11.5px;min-height:28px;" onclick="filterByJob('ALL')">${hr.showAllBtn}</button>` : ''}
-          <span class="badge b-green">${shortlistedCount} ${hr.shortlisted}</span>
-          <span class="badge b-rose">${archivedCount} ${hr.archived}</span>
-        </div>
-      </div>
-
-      <div class="cand-grid">
-        ${visibleCandidates.map((c, idx) => {
-          const pass = c.score >= 70;
-          const color = pass ? "#10B981" : "#EF4444";
-          const dash = Math.round((c.score / 100) * 144);
-          return `
-            <div class="card cand-item">
-              <div style="display:flex;align-items:center;gap:14px;min-width:0;">
-                <div class="ring-wrap">
-                  <svg width="58" height="58"><circle cx="29" cy="29" r="23" fill="none" stroke="var(--border)" stroke-width="4.5"/><circle cx="29" cy="29" r="23" fill="none" stroke="${color}" stroke-width="4.5" stroke-dasharray="${dash} 144" stroke-linecap="round"/></svg>
-                  <span class="ring-text" style="color:${color};">${c.score}%</span>
-                </div>
-                <div style="min-width:0;">
-                  <strong style="font-size:14px;display:block;">${c.name}${langBadge(c)}</strong>
-                  <span style="display:block;font-size:11.5px;color:var(--text-muted);margin-top:1px;">${c.role} • ${c.exp} • ${c.edu}</span>
-                  <div style="margin-top:5px;">
-                    ${c.matched.map(s => `<span class="chip" style="background:var(--emerald-soft);color:var(--emerald-text);border-color:var(--emerald-border);">✓ ${s}</span>`).join("")}
-                    ${c.missing.map(s => `<span class="chip" style="background:var(--rose-soft);color:var(--rose-text);border-color:var(--rose-border);text-decoration:line-through;">${s}</span>`).join("")}
-                  </div>
-                </div>
-              </div>
-              <div style="flex-shrink:0;">
-                ${pass
-                  ? (c.scheduled
-                      ? `<span class="badge b-green">✓ ${hr.scheduledBtn}</span>`
-                      : `<button class="btn btn-primary" onclick="scheduleCandidate(${idx})">${hr.schedBtn}</button>`)
-                  : `<span class="badge b-rose">${hr.archivedBadge}</span>`}
-              </div>
-            </div>
-          `;
-        }).join("")}
-      </div>
-    `;
+    const docs = DOCS.filter(d => d.dept === "HR");
+    body.innerHTML = `<div class="card" style="margin-bottom:18px"><h3>${hr.title}</h3><p>${hr.sub}</p><strong>${hr.received}: ${docs.length}</strong></div>
+      <div class="cand-grid">${docs.map(d => `<div class="card cand-item"><div><strong>${studioEscape(d.title)}${langBadge(d)}</strong><p>${d.id} · ${d.channel}</p><p>${hr.type}: ${d.value}</p><p>${hr.confidence}: ${d.accuracy == null ? "Not processed" : d.accuracy+"%"}</p></div><span class="badge b-green">${trStatus(d.status)}</span></div>`).join("")}</div>`;
   }
 
   else if (currentTab === "approvals") {
@@ -2413,7 +2299,7 @@ function renderActiveView() {
           <div class="card approval-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
               <div>
-                <strong style="font-size:14px;">${d.title}${langBadge(d)}</strong>
+                <strong style="font-size:14px;">${studioEscape(d.title)}${langBadge(d)}</strong>
                 <span style="display:block;font-size:11.5px;color:var(--text-muted);margin-top:2px;">${d.channel} • <span class="mono">${d.hash}</span></span>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -2440,77 +2326,20 @@ function renderActiveView() {
   }
 
   else if (currentTab === "studio") {
-    const st = t.studio;
-    const inv = STUDIO_T[studioLang];
-    const lm = LANG_META[studioLang];
-    document.getElementById("crumbView").textContent = t.nav.studio;
-    document.getElementById("viewHeading").textContent = st.title;
-
-    body.innerHTML = `
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
-        <span class="section-label" style="margin:0">${st.docLangLabel}:</span>
-        <div class="segmented">
-          ${["EN","SI","TA"].map(k => `<button type="button" class="seg-btn ${k === studioLang ? 'active' : ''}" onclick="setStudioLang('${k}')">${{EN:"English",SI:"සිංහල",TA:"தமிழ்"}[k]}</button>`).join("")}
-        </div>
-        <span class="badge b-green">${lm.n} · ${lm.conf}% OCR</span>
-      </div>
-
-      <div class="grid-2">
-        <div class="invoice-sheet" lang="${studioLang.toLowerCase()}">
-          <div style="display:flex;justify-content:space-between;border-bottom:1.5px solid #09090B;padding-bottom:12px;margin-bottom:16px;">
-            <div>
-              <strong style="font-size:15.5px;letter-spacing:-0.01em;">APEX LOGISTICS (PVT) LTD</strong>
-              <span style="display:block;font-size:11.5px;color:#71717A;">14 Galle Road, Colombo 05 • VAT Reg: 114-882-0071</span>
-            </div>
-            <div style="text-align:right;">
-              <strong style="font-size:14px;">${inv.inv}</strong>
-              <span style="display:block;font-size:11.5px;">${inv.issued} <span id="hl-date" class="scan-box">2026-11-04</span></span>
-            </div>
-          </div>
-          <p style="font-size:12.5px;margin-bottom:14px;">${inv.billed} <span id="hl-vendor" class="scan-box">Lanka Textile Holdings (Biyagama)</span></p>
-          <table style="margin-bottom:16px;">
-            <thead><tr><th style="background:#F4F4F5;color:#52525B;">${inv.svc}</th><th style="text-align:right;background:#F4F4F5;color:#52525B;">${inv.amt}</th></tr></thead>
-            <tbody>
-              <tr style="cursor:default;"><td style="border-color:#E4E4E7;">${inv.l1}</td><td style="text-align:right;border-color:#E4E4E7;">600,000.00</td></tr>
-              <tr style="cursor:default;"><td style="border-color:#E4E4E7;">${inv.l2}</td><td style="text-align:right;border-color:#E4E4E7;">350,000.00</td></tr>
-              <tr style="cursor:default;"><td style="border-color:#E4E4E7;">${inv.l3}</td><td style="text-align:right;border-color:#E4E4E7;">100,000.00</td></tr>
-              <tr style="cursor:default;"><td style="border-color:#E4E4E7;">${inv.vat}</td><td style="text-align:right;border-color:#E4E4E7;"><span id="hl-tax" class="scan-box">189,000.00</span></td></tr>
-              <tr style="cursor:default;"><td style="border-color:#E4E4E7;"><strong>${inv.total}</strong></td><td style="text-align:right;border-color:#E4E4E7;"><span id="hl-total" class="scan-box"><strong>1,239,000.00</strong></span></td></tr>
-            </tbody>
-          </table>
-          <div style="font-size:11px;color:#71717A;">Bank: Commercial Bank PLC • A/C 8002-3391 • Ref: AL-2041</div>
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap;">
-            <h3 style="font-size:14.5px;font-weight:700;">${st.extractedTitle}</h3>
-            <span class="badge ${studioLocked ? 'b-green' : 'b-amber'}">${studioLocked ? 'Verified & Locked' : st.flaggedBadge}</span>
-          </div>
-
-          <div class="field-group" onmouseenter="hl('hl-vendor',true)" onmouseleave="hl('hl-vendor',false)">
-            <label>${st.fEntity} <span class="badge b-green" style="float:right;">${st.acc99}</span></label>
-            <input type="text" class="input-box" value="Lanka Textile Holdings (Biyagama)" ${studioLocked ? 'disabled' : ''}>
-          </div>
-
-          <div class="field-group" onmouseenter="hl('hl-date',true)" onmouseleave="hl('hl-date',false)">
-            <label>${st.fDate} <span class="badge b-green" style="float:right;">${st.acc98}</span></label>
-            <input type="text" class="input-box" value="2026-11-04" ${studioLocked ? 'disabled' : ''}>
-          </div>
-
-          <div class="field-group" onmouseenter="hl('hl-tax',true)" onmouseleave="hl('hl-tax',false)">
-            <label>${st.fTax} <span class="badge ${studioLocked ? 'b-green' : 'b-amber'}" style="float:right;">${studioLocked ? st.acc99 : st.acc78}</span></label>
-            <input type="text" class="input-box" value="189,000.00" style="${studioLocked ? '' : 'border-color:var(--amber);'}" ${studioLocked ? 'disabled' : ''}>
-          </div>
-
-          <div class="field-group" onmouseenter="hl('hl-total',true)" onmouseleave="hl('hl-total',false)">
-            <label>${st.fTotal} <span class="badge b-green" style="float:right;">${st.acc99}</span></label>
-            <input type="text" class="input-box" value="1,239,000.00" ${studioLocked ? 'disabled' : ''}>
-          </div>
-
-          <button class="btn-submit" onclick="lockStudioFields()">${studioLocked ? '✓ Fields Confirmed & Sealed' : st.confirmBtn}</button>
-        </div>
-      </div>
-    `;
+    const st=t.studio, l=studioLabels[uiLang], eligible=studioEligible();
+    document.getElementById("crumbView").textContent=t.nav.studio;
+    document.getElementById("viewHeading").textContent=st.title;
+    if(!eligible.some(d=>d.id===studioDocId)) studioDocId=eligible[0]?.id || null;
+    const d=eligible.find(d=>d.id===studioDocId);
+    if(!d){body.innerHTML=`<div class="card">${l[2]}</div>`;return;}
+    const selector=`<div class="card" style="margin-bottom:14px"><label>${l[0]}</label><select class="input-box" onchange="selectStudioDocument(this.value)">${eligible.map(x=>`<option value="${studioEscape(x.id)}" ${x.id===d.id?'selected':''}>${studioEscape(x.title)} — ${studioEscape(t.depts[x.dept])}</option>`).join('')}</select><p style="margin-top:8px;font-size:12px;color:var(--text-muted)">${l[4]}</p></div>`;
+    if(!studioSeedIds.has(d.id)){body.innerHTML=selector+`<div class="card">${l[8]}</div>`;return;}
+    const fields=studioFields(d);
+    if(!studioStates.has(d.id))studioStates.set(d.id,{locked:false,values:fields.map(f=>f[1])});
+    const state=studioStates.get(d.id);
+    body.innerHTML=selector+`<div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap"><span class="badge b-indigo">${studioEscape(t.depts[d.dept])}</span><span class="badge b-green">${LANG_META[d.lang]?.n || d.lang} · ${d.accuracy == null ? "Not processed" : d.accuracy+"%"} OCR (demo)</span></div>
+    <div class="grid-2"><div class="invoice-sheet"><div style="border-bottom:1px solid #09090B;padding-bottom:14px;margin-bottom:16px"><small>${l[1]}</small><h3>${studioEscape(fields[0][1])}</h3><p style="word-break:break-word">${studioEscape(d.title)}</p></div>${fields.map((f,i)=>`<div style="padding:12px 0;border-bottom:1px solid #E4E4E7"><small>${studioEscape(f[0])}</small><div id="hl-field-${i}" class="scan-box">${studioEscape(f[1])}</div></div>`).join('')}</div>
+    <div class="card"><h3 style="margin-bottom:12px">${st.extractedTitle}</h3>${state.locked?`<span class="badge b-green">${l[3]}</span>`:''}${fields.map((f,i)=>`<div class="field-group" onmouseenter="hl('hl-field-${i}',true)" onmouseleave="hl('hl-field-${i}',false)"><label>${studioEscape(f[0])}</label><input class="input-box" value="${studioEscape(state.values[i])}" oninput="editStudioField(${i},this.value)" ${state.locked?'disabled':''}></div>`).join('')}<button class="btn-submit" onclick="lockStudioFields()" ${state.locked?'disabled':''}>${state.locked?l[3]:l[9]}</button></div></div>`;
   }
 
   else if (currentTab === "triage" && loggedUser.isSystemAdmin) {
@@ -2526,9 +2355,9 @@ function renderActiveView() {
           <tbody>
             ${triageDocs.map(d => `
               <tr onclick="openInspector('${d.id}')">
-                <td><strong>${d.title}</strong>${langBadge(d)}<br><span class="mono" style="font-size:11px;color:var(--text-muted);">${d.hash}</span></td>
+                <td><strong>${studioEscape(d.title)}</strong>${langBadge(d)}<br><span class="mono" style="font-size:11px;color:var(--text-muted);">${d.hash}</span></td>
                 <td>${d.channel}</td>
-                <td class="tabular">${d.accuracy}%</td>
+                <td class="tabular">${d.accuracy == null ? "Not processed" : d.accuracy+"%"}</td>
                 <td><span class="badge ${badgeFor(d.status)}">${trStatus(d.status)}</span></td>
                 <td onclick="event.stopPropagation()">
                   ${d.dept === "UNASSIGNED" ? `
@@ -2574,9 +2403,9 @@ function renderActiveView() {
         <table>
           <thead><tr><th>${rc.thDoc}</th><th>${rc.thDept}</th><th>${rc.thHash}</th><th>${rc.thCh}</th><th>${rc.thSt}</th><th>${rc.thAct}</th></tr></thead>
           <tbody>
-            ${docs.map(d => `
+            ${recordMatches(docs).map(d => `
               <tr onclick="openInspector('${d.id}')">
-                <td><strong>${d.title}</strong>${langBadge(d)}</td>
+                <td><strong>${studioEscape(d.title)}</strong>${langBadge(d)}</td>
                 <td><span class="badge b-indigo">${t.depts[d.dept] || d.dept}</span></td>
                 <td class="mono" style="font-size:11.5px;color:var(--text-secondary);" onclick="event.stopPropagation(); copyText('${d.hash}', 'Hash Copied')" title="Click to copy SHA-256">${d.hash}</td>
                 <td>${d.channel}</td>
@@ -2614,7 +2443,7 @@ function renderBarChart() {
 }
 
 function badgeFor(status) {
-  if (["Approved", "Shortlisted", "Verified"].includes(status)) return "b-green";
+  if (["Approved", "Received", "Verified"].includes(status)) return "b-green";
   if (["Pending Approval", "In Review", "Needs Routing"].includes(status)) return "b-amber";
   return "b-rose";
 }
@@ -2625,16 +2454,10 @@ function hl(id, state) {
 }
 
 function lockStudioFields() {
-  studioLocked = true;
-  buildNavigation();
-  renderActiveView();
-  showToast("Extracted fields verified & sealed into audit log");
-}
-
-function scheduleCandidate(idx) {
-  CANDIDATES[idx].scheduled = true;
-  renderActiveView();
-  showToast(`Interview scheduled for ${CANDIDATES[idx].name}`);
+ const state=studioStates.get(studioDocId);
+ if(!state || !studioEligible().some(d=>d.id===studioDocId))return;
+ state.locked=true; recordActivity(studioDocId,"Sample fields verified"); buildNavigation(); renderActiveView();
+ showToast(studioLabels[uiLang][3]);
 }
 
 function handleRealFileUpload(input) {
@@ -2644,27 +2467,21 @@ function handleRealFileUpload(input) {
   }
 }
 
-function handleDroppedFiles(files) {
-  const file = files[0];
-  if (!file) return;
-  const target = currentScope === "ALL" ? "FINANCE" : currentScope;
-  const isHR = target === "HR";
-  const newId = "DOC-" + Math.floor(Math.random() * 9000 + 1000);
-  const hash = Math.random().toString(16).substring(2, 14) + "...9f3a";
-
-  DOCS.unshift({
-    id: newId, title: file.name, dept: target, channel: "Web Portal",
-    hash, value: isHR ? "91% Match" : "LKR 185,000",
-    stage: 0, stages: isHR ? ["Auto-Screened", "HR Interview"] : ["Dept Manager", "Finance Head"],
-    status: isHR ? "Shortlisted" : "Pending Approval", accuracy: 99, time: "Just now", actor: loggedUser.name, lang: "EN"
-  });
-
-  const box = document.getElementById("ingestStatusBox");
-  if (box) {
-    box.innerHTML = `<div class="badge b-green" style="padding:9px 12px;border-radius:8px;display:block;">✓ Ingested "${file.name}" (${(file.size/1024).toFixed(1)} KB) → ${T().deptFull[target]}</div>`;
-  }
-  showToast(`${file.name} → ${T().depts[target]}`);
-  buildNavigation();
+async function handleDroppedFiles(files) {
+ const user=loggedUser; if(!user)return;
+ const results=[];
+ for(const file of Array.from(files)){
+  if(!/\.(pdf|png|jpe?g)$/i.test(file.name)||!file.size||file.size>20*1024*1024){results.push(file.name+': rejected (PDF/JPEG/PNG, 1 byte–20 MB demo limit)');continue;}
+  if(!globalThis.crypto?.subtle){results.push(file.name+': browser hashing unavailable');continue;}
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+  if(loggedUser!==user)return;
+  if(DOCS.some(d=>d.hash===hash)){results.push(file.name+': duplicate blocked');continue;}
+  const id='DOC-'+crypto.randomUUID();
+  DOCS.unshift({id,title:file.name,dept:'UNASSIGNED',channel:'Web Portal',hash,value:'Awaiting processing',stage:0,stages:['Intake'],status:'Needs Routing',accuracy:null,time:'Just now',actor:user.name,lang:'UNKNOWN'});
+  recordActivity(id,'Local file fingerprinted; OCR and classification not run');results.push(file.name+': fingerprinted; awaiting processing');
+ }
+ const box=document.getElementById('ingestStatusBox');if(box)box.textContent=results.join(' | ');
+ buildNavigation();showToast('Local intake demo completed');
 }
 
 function simulateIngest(type) {
@@ -2672,13 +2489,13 @@ function simulateIngest(type) {
   const target = currentScope === "ALL" ? "FINANCE" : currentScope;
 
   if (type === "DUPLICATE") {
-    box.innerHTML = `<div class="badge b-rose" style="padding:9px 12px;border-radius:8px;display:block;">✕ ${trStatus("Duplicate Blocked")} (SHA-256 Collision Detected)</div>`;
+    box.innerHTML = `<div class="badge b-rose" style="padding:9px 12px;border-radius:8px;display:block;">✕ ${trStatus("Duplicate Blocked")} (Matching content fingerprint (simulation))</div>`;
     showToast(trStatus("Duplicate Blocked"), "!");
     return;
   }
   if (type === "SPAM") {
     DOCS.unshift({
-      id: "DOC-" + Math.floor(Math.random()*9000+1000),
+      id: "DOC-" + crypto.randomUUID(),
       title: "Unrecognized_External_Flyer.pdf",
       dept: "REJECTED", channel: "Corporate Inbox", hash: "99fe001a88c2...44bc",
       value: "Out of Scope", stage: 0, stages: ["Auto-Rejected"],
@@ -2691,18 +2508,18 @@ function simulateIngest(type) {
   }
 
   const isHR = target === "HR";
-  const newId = "DOC-" + Math.floor(Math.random()*9000+1000);
-  const newTitle = isHR ? `Candidate_Resume_${Math.floor(Math.random()*90+10)}.pdf` : `${target}_Document_${Math.floor(Math.random()*900+100)}.pdf`;
+  const newId = "DOC-" + crypto.randomUUID();
+  const newTitle = isHR ? `HR_Resume_${Math.floor(Math.random()*90+10)}.pdf` : `${target}_Document_${Math.floor(Math.random()*900+100)}.pdf`;
   DOCS.unshift({
     id: newId, title: newTitle, dept: target, channel: "Web Portal",
     hash: Math.random().toString(16).substring(2,14) + "...8e1c",
-    value: isHR ? "89% Match" : "LKR 145,000",
-    stage: 0, stages: isHR ? ["Auto-Screened", "HR Interview"] : ["Dept Manager", "Finance Head"],
-    status: isHR ? "Shortlisted" : "Pending Approval", accuracy: 98, time: "Just now", actor: loggedUser.name, lang: "EN"
+    value: isHR ? "CV / Job Application" : target === "FINANCE" ? "LKR 145,000" : "Document",
+    stage: 0, stages: isHR ? ["OCR Extracted", "HR Received"] : ["Dept Manager", "Finance Head"],
+    status: isHR ? "Received" : "Pending Approval", accuracy: 98, time: "Just now", actor: loggedUser.name, lang: "EN"
   });
   WORKFLOW_LOGS.unshift({
     wfId: "WF-" + Math.floor(Math.random()*899+100), docId: newId, docTitle: newTitle, lang: "EN",
-    source: "Web Portal", fromDept: target, toDept: "FINANCE",
+    source: "Web Portal", fromDept: target, toDept: target,
     summary: `Uploaded by ${loggedUser.name} in ${T().depts[target]} → Auto-verified & queued`,
     status: "Active Handoff", updated: "Just now",
     steps: [
@@ -2725,15 +2542,15 @@ function simulateLang(code) {
     SI: { hr: `ආයතන_අයදුම්පත_${n}_CV.pdf`, inv: `සැපයුම්කරු_ඉන්වොයිසය_${n}.pdf` },
     TA: { hr: `விண்ணப்பம்_${n}_CV.pdf`, inv: `விநியோகஸ்தர்_விலைப்பட்டியல்_${n}.pdf` }
   };
-  const title = names[code][isHR ? "hr" : "inv"];
+  const title = isHR || target === "FINANCE" ? names[code][isHR ? "hr" : "inv"] : `${target}_${code}_Document_${n}.pdf`;
   const L = LANG_META[code];
   DOCS.unshift({
-    id: "DOC-" + Math.floor(Math.random()*9000+1000),
+    id: "DOC-" + crypto.randomUUID(),
     title, dept: target, channel: "Web Portal",
     hash: Math.random().toString(16).substring(2,14) + "...5d2a",
-    value: isHR ? "79% Match" : "LKR 128,000",
-    stage: 0, stages: isHR ? ["Auto-Screened", "HR Interview"] : ["Dept Manager", "Finance Head"],
-    status: isHR ? "Shortlisted" : "Pending Approval", accuracy: L.conf, time: "Just now", actor: loggedUser.name, lang: code
+    value: isHR ? "CV / Job Application" : target === "FINANCE" ? "LKR 128,000" : "Document",
+    stage: 0, stages: isHR ? ["OCR Extracted", "HR Received"] : ["Dept Manager", "Finance Head"],
+    status: isHR ? "Received" : "Pending Approval", accuracy: L.conf, time: "Just now", actor: loggedUser.name, lang: code
   });
   document.getElementById("ingestStatusBox").innerHTML = `<div class="badge b-green" style="padding:9px 12px;border-radius:8px;display:block;">✓ ${L.n} (${L.conf}%): "${title}" → ${T().deptFull[target]}</div>`;
   showToast(`${L.n} → ${T().depts[target]}`);
@@ -2742,50 +2559,25 @@ function simulateLang(code) {
 
 function handleDecision(id, decision) {
   const doc = DOCS.find(d => d.id === id);
-  if (doc) {
+  if (doc && canSee(doc) && doc.dept === "FINANCE" && doc.status === "Pending Approval" && ["Approved","Rejected"].includes(decision)) {
+    if(decision === "Approved" && doc.stage < doc.stages.length-1){doc.stage++; recordActivity(id,"Demo approval stage advanced");buildNavigation();renderActiveView();return;}
+    recordActivity(id,"Demo decision: "+decision);
     doc.status = decision;
     doc.actor = loggedUser.name;
     doc.time = "Just now";
     buildNavigation();
     renderActiveView();
-    showToast(`${doc.title} — ${trStatus(decision)}`);
+    showToast(`${studioEscape(doc.title)} — ${trStatus(decision)}`);
   }
-}
-
-function toggleJobForm() {
-  const box = document.getElementById("newJobFormBox");
-  if (box) box.style.display = box.style.display === "none" ? "block" : "none";
-}
-
-function filterByJob(roleTitle) {
-  selectedJobFilter = (selectedJobFilter === roleTitle) ? "ALL" : roleTitle;
-  renderActiveView();
-}
-
-function saveNewJobRole() {
-  const title = document.getElementById("jobTitleInput").value.trim();
-  const minExp = document.getElementById("jobExpInput").value.trim();
-  const education = document.getElementById("jobEduInput").value.trim();
-  const rawSkills = document.getElementById("jobSkillsInput").value.trim();
-
-  if (!title || !minExp || !education || !rawSkills) {
-    showToast("Please fill in all fields.", "!");
-    return;
-  }
-
-  const keywords = rawSkills.split(",").map(s => s.trim()).filter(Boolean);
-  JOB_ROLES.unshift({ id: "JOB-0" + (JOB_ROLES.length + 1), title, minExp, education, keywords });
-  selectedJobFilter = "ALL";
-  renderActiveView();
-  showToast(`Added role: ${title} (${keywords.length} skills)`);
 }
 
 function assignDept(id, newDept) {
-  if (!newDept) return;
+  if (!loggedUser?.isSystemAdmin || !Object.keys(DEPT_DEFAULTS).includes(newDept)) return;
   const doc = DOCS.find(d => d.id === id);
-  if (doc) {
+  if (doc && doc.dept === "UNASSIGNED" && doc.status === "Needs Routing") {
+    recordActivity(id,"Demo routing: "+newDept);
     doc.dept = newDept;
-    doc.status = "Pending Approval";
+    doc.status = "In Review";
     doc.actor = loggedUser.name;
     doc.time = "Just now";
     WORKFLOW_LOGS.unshift({
@@ -2802,9 +2594,31 @@ function assignDept(id, newDept) {
     });
     buildNavigation();
     renderActiveView();
-    showToast(`${doc.title} → ${T().depts[newDept]}`);
+    showToast(`${studioEscape(doc.title)} → ${T().depts[newDept]}`);
   }
 }
+
+
+const demoActivity=[];
+function canSee(d){return !!loggedUser && (currentScope==='ALL' ? loggedUser.isSystemAdmin : d.dept===currentScope);}
+function recordActivity(id,action){demoActivity.unshift({id,action,actor:loggedUser?.name||'Demo',time:new Date().toISOString()});}
+function csvCell(v){let x=String(v??'');if(/^[\s]*[=+@-]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"';}
+let recordQuery='',recordStatus='ALL';
+function recordMatches(docs){return docs.filter(d=>(recordStatus==='ALL'||d.status===recordStatus)&&[d.id,d.title,d.actor].some(x=>String(x).toLowerCase().includes(recordQuery.toLowerCase())));}
+const oldRender=renderActiveView;
+renderActiveView=function(){oldRender();const body=document.getElementById('viewBody');if(!loggedUser)return;
+ const banner=document.createElement('div');banner.className='card';banner.style.cssText='margin-bottom:12px;padding:10px;font-size:12px';banner.textContent=({EN:'Interactive prototype • Synthetic records • No live authentication, OCR, database or workflow engine',SI:'අන්තර්ක්‍රියාකාරී ආදර්ශය • ආදර්ශ දත්ත • සැබෑ OCR, දත්ත ගබඩාව හෝ ආරක්ෂණ පද්ධතිය සම්බන්ධ කර නැත',TA:'ஊடாடும் மாதிரி • மாதிரி தரவு • நேரடி OCR, தரவுத்தளம் அல்லது பாதுகாப்பு இணைக்கப்படவில்லை'})[uiLang];body.prepend(banner);
+ if(currentTab==='records'){
+ const bar=document.createElement('div');bar.className='card';bar.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px';
+ const input=document.createElement('input');input.className='input-box';input.placeholder='Search title, ID or actor';input.value=recordQuery;input.setAttribute('aria-label','Search records');
+ const select=document.createElement('select');select.className='input-box';select.setAttribute('aria-label','Filter status');for(const st of ['ALL',...new Set(filteredDocs().map(d=>d.status))]){const opt=new Option(st==='ALL'?'All statuses':trStatus(st),st);select.add(opt);}select.value=recordStatus;
+ const apply=document.createElement('button');apply.className='btn btn-primary';apply.textContent='Apply filters';apply.onclick=()=>{recordQuery=input.value;recordStatus=select.value||'ALL';renderActiveView();};input.onkeydown=e=>{if(e.key==='Enter')apply.click();};
+ const reset=document.createElement('button');reset.className='btn btn-ghost';reset.textContent='Clear';reset.onclick=()=>{recordQuery='';recordStatus='ALL';docLangFilter='ALL';renderActiveView();};bar.append(input,select,apply,reset);body.insertBefore(bar,banner.nextSibling);
+ if(!recordMatches(filteredDocs()).length){const p=document.createElement('p');p.textContent='No matching documents';body.append(p);}
+ }
+};
+const oldInspector=openInspector;
+openInspector=function(id){const d=DOCS.find(x=>x.id===id);if(!d||!canSee(d))return;oldInspector(id);const panel=document.getElementById('inspectorContent');const section=document.createElement('div');section.className='card';const h=document.createElement('h3');h.textContent='Session activity (demo)';section.append(h);for(const a of demoActivity.filter(x=>x.id===id)){const p=document.createElement('p');p.textContent=a.action+' • '+a.actor+' • '+a.time;section.append(p);}if(section.children.length===1){const p=document.createElement('p');p.textContent='No new session events';section.append(p);}panel.append(section);};
 
 // Initialize Both Login Screens
 renderLoginTexts();
