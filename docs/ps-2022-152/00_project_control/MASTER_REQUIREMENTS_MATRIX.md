@@ -8,7 +8,7 @@
 
 | Req ID | Page | Owner | Requirement Summary | Category | Current Status | Notes / Evidence |
 |---|---|---|---|---|---|---|
-| REQ-001 | P1 | ALL | Java 21, Spring Boot 3.3, Spring Security 6 (`jjwt`), Spring Data MongoDB (Atlas), Tess4J (EN/SI/TA), Spring AOP, HTML5/CSS3/Vanilla JS | A, B, C | IN_PROGRESS | Backend Maven (`Spring Boot 3.3.11`, Java 21, Web/Security/Validation/Actuator) initialized & verified (`T-002`); MongoDB, `jjwt`, Tess4J in Phases 03–05. |
+| REQ-001 | P1 | ALL | Java 21, Spring Boot 4.1.3 (migrated from 3.3.11 per `EDL-008`), Spring Security 7, Spring Data MongoDB (Atlas), Tess4J (EN/SI/TA), Spring AOP, HTML5/CSS3/Vanilla JS | A, B, C | IN_PROGRESS | Migrated to Spring Boot `4.1.3` (`11/11` tests + live HTTP verified in `T-003-UPGRADE`); MongoDB, `jjwt`, Tess4J in Phases 03–05. |
 | REQ-002 | P1 | PS/2022/152, PS/2022/046 | 4 Ingestion Channels: Web Upload, IMAP Email Watcher, Shared Folder Watcher, REST Webhook | A, B(UI), C(BE) | NOT_STARTED | UI prototype shows 4 channels; backend unimplemented. |
 | REQ-003 | P2 | PS/2022/219 | One-click Trilingual UI Switcher (`EN`, `SI`, `TA`) | A, B | IMPLEMENTED (Prototype) | Present in `documind_enterprise_document_intelligence_governance_suite.html` via `I18N` & `setUiLang()`. |
 | REQ-004 | P2 | PS/2022/219 | Role-Scoped Minimalist Sidebar (3–4 tabs per role), Dept Tiles, `⌘K` Command Bar, Dark/Light Theme | A, B | IMPLEMENTED (Prototype) | Present in HTML prototype with mock data. |
