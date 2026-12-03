@@ -1,0 +1,1148 @@
+﻿diff --git a/backend/src/main/java/com/documind/enterprise/repository/AuditLogRepository.java b/backend/src/main/java/com/documind/enterprise/repository/AuditLogRepository.java
+new file mode 100644
+index 0000000..10479ff
+--- /dev/null
++++ b/backend/src/main/java/com/documind/enterprise/repository/AuditLogRepository.java
+@@ -0,0 +1,43 @@
++package com.documind.enterprise.repository;
++
++import com.documind.enterprise.model.AuditLogEntity;
++import org.springframework.data.domain.Pageable;
++import org.springframework.data.domain.Slice;
++import org.springframework.data.repository.Repository;
++
++import java.time.Instant;
++import java.util.Optional;
++
++/**
++ * Data-access contract for the append-oriented {@code audit_logs} collection (T-003B).
++ *
++ * <p>Deliberately exposes no delete, no findAll and no bulk operations. {@code save} is exposed for
++ * future insertion; note that Spring Data {@code save} on an existing id performs an update, so this
++ * interface does NOT make records immutable. Immutability needs database permissions, insert-only
++ * adapter and retention rules (future work). Reading audit data requires future role/department checks.
++ */
++public interface AuditLogRepository extends Repository<AuditLogEntity, String> {
++
++    <S extends AuditLogEntity> S save(S auditLog);
++
++    Optional<AuditLogEntity> findById(String id);
++
++    /** Public event identifier (unique index declared, not yet created). */
++    Optional<AuditLogEntity> findByEventId(String eventId);
++
++    /**
++     * Preferred over a bare targetId lookup because targetId is unique only within a target entity type.
++     * Uses idx_audit_target_ts (targetId, timestamp desc) with targetEntity as residual filter.
++     */
++    Slice<AuditLogEntity> findByTargetEntityAndTargetId(String targetEntity, String targetId, Pageable pageable);
++
++    /** Uses idx_audit_actor_ts (actorId, timestamp desc). */
++    Slice<AuditLogEntity> findByActorId(String actorId, Pageable pageable);
++
++    /** Range semantics: {@code fromInclusive <= timestamp < toExclusive}; uses the single-field timestamp index. */
++    Slice<AuditLogEntity> findByTimestampGreaterThanEqualAndTimestampLessThan(
++            Instant fromInclusive, Instant toExclusive, Pageable pageable);
++
++    Slice<AuditLogEntity> findByActorIdAndTimestampGreaterThanEqualAndTimestampLessThan(
++            String actorId, Instant fromInclusive, Instant toExclusive, Pageable pageable);
++}
+diff --git a/backend/src/main/java/com/documind/enterprise/repository/DocumentRepository.java b/backend/src/main/java/com/documind/enterprise/repository/DocumentRepository.java
+new file mode 100644
+index 0000000..a86d8e2
+--- /dev/null
++++ b/backend/src/main/java/com/documind/enterprise/repository/DocumentRepository.java
+@@ -0,0 +1,68 @@
++package com.documind.enterprise.repository;
++
++import com.documind.enterprise.domain.Department;
++import com.documind.enterprise.domain.DocumentCategory;
++import com.documind.enterprise.domain.DocumentStatus;
++import com.documind.enterprise.domain.SupportedLanguage;
++import com.documind.enterprise.model.DocumentEntity;
++import org.springframework.data.domain.Page;
++import org.springframework.data.domain.Pageable;
++import org.springframework.data.repository.Repository;
++
++import java.time.Instant;
++import java.util.Optional;
++
++/**
++ * Data-access contract for the {@code documents} collection (T-003B).
++ *
++ * <p>Every multi-result query is paged; build {@link Pageable} via
++ * {@link com.documind.enterprise.repository.query.SafePageRequest}. A successful lookup does NOT
++ * authorise access to the returned document; service-layer role and department checks remain mandatory.
++ * No delete operations are exposed. Not active while the Mongo auto-configuration exclusions remain.
++ */
++public interface DocumentRepository extends Repository<DocumentEntity, String> {
++
++    <S extends DocumentEntity> S save(S document);
++
++    Optional<DocumentEntity> findById(String id);
++
++    /** Public business identifier (unique index declared, not yet created). */
++    Optional<DocumentEntity> findByDocumentCode(String documentCode);
++
++    /**
++     * Duplicate-detection lookup by lowercase SHA-256 hex digest. An existence check does not prevent
++     * concurrent duplicate ingestion; a unique index plus DuplicateKeyException handling is required (T-003C).
++     */
++    Optional<DocumentEntity> findByFileHash(String fileHash);
++
++    boolean existsByDocumentCode(String documentCode);
++
++    boolean existsByFileHash(String fileHash);
++
++    Page<DocumentEntity> findByDepartment(Department department, Pageable pageable);
++
++    Page<DocumentEntity> findByDepartmentAndStatus(Department department, DocumentStatus status, Pageable pageable);
++
++    Page<DocumentEntity> findByDepartmentAndDetectedLanguage(Department department, SupportedLanguage language,
++                                                             Pageable pageable);
++
++    Page<DocumentEntity> findByDepartmentAndCategory(Department department, DocumentCategory category,
++                                                     Pageable pageable);
++
++    /** Range semantics: {@code fromInclusive <= createdAt < toExclusive} (UTC instants). */
++    Page<DocumentEntity> findByDepartmentAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
++            Department department, Instant fromInclusive, Instant toExclusive, Pageable pageable);
++
++    /** Cross-department by status; used only by {@link #findManualTriageQueue}. */
++    Page<DocumentEntity> findByStatus(DocumentStatus status, Pageable pageable);
++
++    /**
++     * Documents awaiting authorized manual triage (EDL-003): status {@code NEEDS_ROUTING}.
++     * Processing failures ({@code PROCESSING_FAILED}) and rejections ({@code REJECTED},
++     * {@code AUTO_REJECTED}) are deliberately excluded. No confidence threshold is applied here.
++     * Reviewer authorization is a future service responsibility.
++     */
++    default Page<DocumentEntity> findManualTriageQueue(Pageable pageable) {
++        return findByStatus(DocumentStatus.NEEDS_ROUTING, pageable);
++    }
++}
+diff --git a/backend/src/main/java/com/documind/enterprise/repository/UserRepository.java b/backend/src/main/java/com/documind/enterprise/repository/UserRepository.java
+new file mode 100644
+index 0000000..d69415b
+--- /dev/null
++++ b/backend/src/main/java/com/documind/enterprise/repository/UserRepository.java
+@@ -0,0 +1,46 @@
++package com.documind.enterprise.repository;
++
++import com.documind.enterprise.domain.Department;
++import com.documind.enterprise.domain.UserRole;
++import com.documind.enterprise.model.UserEntity;
++import org.springframework.data.domain.Page;
++import org.springframework.data.domain.Pageable;
++import org.springframework.data.repository.Repository;
++
++import java.util.Optional;
++
++/**
++ * Data-access contract for the {@code users} collection (T-003B).
++ *
++ * <p>Narrow {@link Repository} base: no delete, no findAll. Returns entities that contain
++ * {@code passwordHash}; services must map to {@code UserSummaryDto} before leaving the service layer.
++ * Role/department filters are data access only and do not enforce authorization.
++ * Not active while the Mongo auto-configuration exclusions in application.yml are in place (see T-003C).
++ */
++public interface UserRepository extends Repository<UserEntity, String> {
++
++    <S extends UserEntity> S save(S user);
++
++    Optional<UserEntity> findById(String id);
++
++    /** Unique business lookup (unique index declared on staffId; not yet created). */
++    Optional<UserEntity> findByStaffId(String staffId);
++
++    /**
++     * Case-insensitive lookup. Email is not stored in canonical lowercase by the entity, so this
++     * performs a case-insensitive regex match that cannot use the plain unique index efficiently.
++     * Services should normalise email before persisting (T-003C/Auth decision).
++     */
++    Optional<UserEntity> findByEmailIgnoreCase(String email);
++
++    boolean existsByStaffId(String staffId);
++
++    boolean existsByEmailIgnoreCase(String email);
++
++    Page<UserEntity> findByDepartment(Department department, Pageable pageable);
++
++    Page<UserEntity> findByDepartmentAndEnabled(Department department, boolean enabled, Pageable pageable);
++
++    /** Single role (EDL-011). */
++    Page<UserEntity> findByRole(UserRole role, Pageable pageable);
++}
+diff --git a/backend/src/main/java/com/documind/enterprise/repository/WorkflowLogRepository.java b/backend/src/main/java/com/documind/enterprise/repository/WorkflowLogRepository.java
+new file mode 100644
+index 0000000..c532b42
+--- /dev/null
++++ b/backend/src/main/java/com/documind/enterprise/repository/WorkflowLogRepository.java
+@@ -0,0 +1,44 @@
++package com.documind.enterprise.repository;
++
++import com.documind.enterprise.domain.Department;
++import com.documind.enterprise.domain.WorkflowStatus;
++import com.documind.enterprise.model.WorkflowLogEntity;
++import org.springframework.data.domain.Pageable;
++import org.springframework.data.domain.Slice;
++import org.springframework.data.repository.Repository;
++
++import java.time.Instant;
++import java.util.Optional;
++
++/**
++ * Data-access contract for the {@code workflow_logs} collection (T-003B).
++ *
++ * <p>Multi-result queries return {@link Slice} (no count query) because logs grow continuously.
++ * A document may have several workflow logs; no one-to-one invariant is assumed.
++ * Workflow execution, retries and transitions are not implemented here.
++ */
++public interface WorkflowLogRepository extends Repository<WorkflowLogEntity, String> {
++
++    <S extends WorkflowLogEntity> S save(S workflowLog);
++
++    Optional<WorkflowLogEntity> findById(String id);
++
++    /** Public business identifier (unique index declared, not yet created). */
++    Optional<WorkflowLogEntity> findByWfCode(String wfCode);
++
++    boolean existsByWfCode(String wfCode);
++
++    /** Uses idx_wf_doc_updated (documentId, updatedAt desc). */
++    Slice<WorkflowLogEntity> findByDocumentId(String documentId, Pageable pageable);
++
++    /** Uses idx_wf_status_updated (status, updatedAt desc). */
++    Slice<WorkflowLogEntity> findByStatus(WorkflowStatus status, Pageable pageable);
++
++    /** Department inbox: handoffs targeting a department in a given status. Index proposed for T-003C. */
++    Slice<WorkflowLogEntity> findByToDepartmentAndStatus(Department toDepartment, WorkflowStatus status,
++                                                         Pageable pageable);
++
++    /** Range semantics: {@code fromInclusive <= updatedAt < toExclusive}. */
++    Slice<WorkflowLogEntity> findByStatusAndUpdatedAtGreaterThanEqualAndUpdatedAtLessThan(
++            WorkflowStatus status, Instant fromInclusive, Instant toExclusive, Pageable pageable);
++}
+diff --git a/backend/src/main/java/com/documind/enterprise/repository/query/SafePageRequest.java b/backend/src/main/java/com/documind/enterprise/repository/query/SafePageRequest.java
+new file mode 100644
+index 0000000..668acf1
+--- /dev/null
++++ b/backend/src/main/java/com/documind/enterprise/repository/query/SafePageRequest.java
+@@ -0,0 +1,51 @@
++package com.documind.enterprise.repository.query;
++
++import org.springframework.data.domain.PageRequest;
++import org.springframework.data.domain.Pageable;
++import org.springframework.data.domain.Sort;
++
++/**
++ * Builds bounded {@link Pageable} values for repository queries.
++ *
++ * <p>The numeric limits are internal engineering development defaults recorded for owner review
++ * (T-003B); they are not approved production business policy.
++ */
++public final class SafePageRequest {
++
++    /** Page size used when the caller supplies none. */
++    public static final int DEFAULT_PAGE_SIZE = 20;
++    /** Largest accepted page size. */
++    public static final int MAX_PAGE_SIZE = 100;
++    /** Largest accepted zero-based page index (deep-pagination guard). */
++    public static final int MAX_PAGE_INDEX = 10_000;
++
++    private SafePageRequest() {
++    }
++
++    /**
++     * @param policy    sort allowlist of the target collection
++     * @param page      zero-based page index, {@code null} means 0
++     * @param size      page size, {@code null} means {@link #DEFAULT_PAGE_SIZE}
++     * @param sortField requested sort property, {@code null} means the policy default
++     * @param direction requested direction, {@code null} means the policy default
++     * @throws IllegalArgumentException on negative or excessive page index, non-positive or excessive
++     *                                  size, or a sort field outside the allowlist
++     */
++    public static Pageable of(SortPolicy policy, Integer page, Integer size, String sortField,
++                              Sort.Direction direction) {
++        int effectivePage = page == null ? 0 : page;
++        int effectiveSize = size == null ? DEFAULT_PAGE_SIZE : size;
++        if (effectivePage < 0 || effectivePage > MAX_PAGE_INDEX) {
++            throw new IllegalArgumentException("page must be between 0 and " + MAX_PAGE_INDEX);
++        }
++        if (effectiveSize < 1 || effectiveSize > MAX_PAGE_SIZE) {
++            throw new IllegalArgumentException("size must be between 1 and " + MAX_PAGE_SIZE);
++        }
++        return PageRequest.of(effectivePage, effectiveSize, policy.resolve(sortField, direction));
++    }
++
++    /** First page with default size and the policy's default sort. */
++    public static Pageable defaults(SortPolicy policy) {
++        return of(policy, null, null, null, null);
++    }
++}
+diff --git a/backend/src/main/java/com/documind/enterprise/repository/query/SortPolicy.java b/backend/src/main/java/com/documind/enterprise/repository/query/SortPolicy.java
+new file mode 100644
+index 0000000..8ee0fe9
+--- /dev/null
++++ b/backend/src/main/java/com/documind/enterprise/repository/query/SortPolicy.java
+@@ -0,0 +1,77 @@
++package com.documind.enterprise.repository.query;
++
++import org.springframework.data.domain.Sort;
++
++import java.util.LinkedHashSet;
++import java.util.List;
++import java.util.Set;
++
++/**
++ * Allowlist of sortable entity properties for one collection.
++ *
++ * <p>External callers never supply raw property paths: {@link #resolve} accepts only fields in the
++ * allowlist and always appends the {@code id} property as a deterministic tie-breaker so that
++ * pagination order is stable.
++ */
++public final class SortPolicy {
++
++    /** Stable tie-breaker property present on every approved entity. */
++    public static final String TIE_BREAKER = "id";
++
++    public static final SortPolicy DOCUMENT = new SortPolicy("documents",
++            List.of("documentCode", "createdAt", "updatedAt", "status", "originalFilename"),
++            "createdAt", Sort.Direction.DESC);
++
++    public static final SortPolicy WORKFLOW_LOG = new SortPolicy("workflow_logs",
++            List.of("createdAt", "updatedAt", "status"),
++            "updatedAt", Sort.Direction.DESC);
++
++    public static final SortPolicy AUDIT_LOG = new SortPolicy("audit_logs",
++            List.of("timestamp", "eventId"),
++            "timestamp", Sort.Direction.DESC);
++
++    public static final SortPolicy USER = new SortPolicy("users",
++            List.of("staffId", "createdAt"),
++            "staffId", Sort.Direction.ASC);
++
++    private final String collection;
++    private final Set<String> allowedFields;
++    private final String defaultField;
++    private final Sort.Direction defaultDirection;
++
++    private SortPolicy(String collection, List<String> allowedFields, String defaultField,
++                       Sort.Direction defaultDirection) {
++        this.collection = collection;
++        this.allowedFields = Set.copyOf(new LinkedHashSet<>(allowedFields));
++        this.defaultField = defaultField;
++        this.defaultDirection = defaultDirection;
++    }
++
++    public String collection() {
++        return collection;
++    }
++
++    public Set<String> allowedFields() {
++        return allowedFields;
++    }
++
++    /**
++     * Resolves a caller-supplied sort request into a safe {@link Sort}.
++     *
++     * @param field     requested property, or {@code null} for the policy default
++     * @param direction requested direction, or {@code null} for the policy default
++     * @throws IllegalArgumentException when {@code field} is not in the allowlist
++     */
++    public Sort resolve(String field, Sort.Direction direction) {
++        String effectiveField = defaultField;
++        if (field != null) {
++            if (!allowedFields.contains(field)) {
++                throw new IllegalArgumentException("Unsupported sort field for " + collection);
++            }
++            effectiveField = field;
++        }
++        Sort.Direction effectiveDirection = direction != null ? direction : defaultDirection;
++        Sort primary = Sort.by(effectiveDirection, effectiveField);
++        return TIE_BREAKER.equals(effectiveField) ? primary : primary.and(Sort.by(effectiveDirection, TIE_BREAKER));
++    }
++}
+diff --git a/backend/src/main/java/com/documind/enterprise/repository/query/UtcTimeRange.java b/backend/src/main/java/com/documind/enterprise/repository/query/UtcTimeRange.java
+new file mode 100644
+index 0000000..9c4e32b
+--- /dev/null
++++ b/backend/src/main/java/com/documind/enterprise/repository/query/UtcTimeRange.java
+@@ -0,0 +1,26 @@
++package com.documind.enterprise.repository.query;
++
++import java.time.Duration;
++import java.time.Instant;
++
++/**
++ * UTC time range with inclusive start and exclusive end ({@code [from, to)}).
++ *
++ * <p>The maximum span is an internal development default pending owner review.
++ */
++public record UtcTimeRange(Instant fromInclusive, Instant toExclusive) {
++
++    public static final Duration MAX_SPAN = Duration.ofDays(366);
++
++    public UtcTimeRange {
++        if (fromInclusive == null || toExclusive == null) {
++            throw new IllegalArgumentException("Both range boundaries are required");
++        }
++        if (!fromInclusive.isBefore(toExclusive)) {
++            throw new IllegalArgumentException("Range start must be before range end");
++        }
++        if (Duration.between(fromInclusive, toExclusive).compareTo(MAX_SPAN) > 0) {
++            throw new IllegalArgumentException("Range must not exceed " + MAX_SPAN.toDays() + " days");
++        }
++    }
++}
+diff --git a/backend/src/test/java/com/documind/enterprise/fixture/SyntheticFixtures.java b/backend/src/test/java/com/documind/enterprise/fixture/SyntheticFixtures.java
+new file mode 100644
+index 0000000..8806a50
+--- /dev/null
++++ b/backend/src/test/java/com/documind/enterprise/fixture/SyntheticFixtures.java
+@@ -0,0 +1,330 @@
++package com.documind.enterprise.fixture;
++
++import com.documind.enterprise.domain.ApprovalDecision;
++import com.documind.enterprise.domain.ApprovalTier;
++import com.documind.enterprise.domain.AuditOutcome;
++import com.documind.enterprise.domain.Department;
++import com.documind.enterprise.domain.DocumentCategory;
++import com.documind.enterprise.domain.DocumentStatus;
++import com.documind.enterprise.domain.IntakeChannel;
++import com.documind.enterprise.domain.SupportedLanguage;
++import com.documind.enterprise.domain.UserRole;
++import com.documind.enterprise.domain.WorkflowStatus;
++import com.documind.enterprise.dto.common.OcrBoundingBox;
++import com.documind.enterprise.model.AuditLogEntity;
++import com.documind.enterprise.model.DocumentEntity;
++import com.documind.enterprise.model.UserEntity;
++import com.documind.enterprise.model.WorkflowLogEntity;
++
++import java.math.BigDecimal;
++import java.nio.charset.StandardCharsets;
++import java.security.MessageDigest;
++import java.time.Instant;
++import java.util.HexFormat;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++
++/**
++ * Deterministic, fully synthetic test fixtures (T-003B). No real people, credentials or documents.
++ * Not production seed data and never loaded at application startup.
++ *
++ * <p>File hashes are the SHA-256 of the synthetic text {@code "synthetic-content:" + documentCode},
++ * so they are reproducible but do not correspond to any real file.
++ */
++public final class SyntheticFixtures {
++
++    /** Fixed base instant so every fixture is deterministic. */
++    public static final Instant BASE = Instant.parse("2026-01-15T09:00:00Z");
++
++    /** Placeholder value, not a real bcrypt hash and not usable for login. */
++    public static final String SYNTHETIC_PASSWORD_HASH = "SYNTHETIC-NOT-A-REAL-HASH-0000";
++
++    private SyntheticFixtures() {
++    }
++
++    // ---------------------------------------------------------------- users
++
++    public static UserEntity user(String staffId, Department department, UserRole role, boolean enabled) {
++        return UserEntity.builder()
++                .id("usr-" + staffId.toLowerCase())
++                .staffId(staffId)
++                .email(staffId.toLowerCase() + "@example.com")
++                .passwordHash(SYNTHETIC_PASSWORD_HASH)
++                .fullName("Synthetic User " + staffId)
++                .department(department)
++                .role(role)
++                .enabled(enabled)
++                .createdAt(BASE)
++                .updatedAt(BASE.plusSeconds(60))
++                .build();
++    }
++
++    public static List<UserEntity> users() {
++        return List.of(
++                user("SYN-HR-001", Department.HR, UserRole.DEPT_OFFICER, true),
++                user("SYN-HR-002", Department.HR, UserRole.DEPT_REVIEWER, true),
++                user("SYN-FIN-001", Department.FINANCE, UserRole.DEPT_APPROVER, true),
++                user("SYN-FIN-002", Department.FINANCE, UserRole.FINANCE_HEAD, true),
++                user("SYN-PRC-001", Department.PROCUREMENT, UserRole.DEPT_MANAGER, true),
++                user("SYN-LEG-001", Department.LEGAL, UserRole.DEPT_REVIEWER, false),
++                user("SYN-OPS-001", Department.OPERATIONS, UserRole.DEPT_OFFICER, true),
++                user("SYN-IT-001", Department.IT, UserRole.SYSTEM_ADMIN, true),
++                user("SYN-DIR-001", Department.ALL, UserRole.DIRECTOR, true));
++    }
++
++    // ------------------------------------------------------------ documents
++
++    public static String syntheticSha256(String documentCode) {
++        try {
++            byte[] digest = MessageDigest.getInstance("SHA-256")
++                    .digest(("synthetic-content:" + documentCode).getBytes(StandardCharsets.UTF_8));
++            return HexFormat.of().formatHex(digest);
++        } catch (java.security.NoSuchAlgorithmException e) {
++            throw new IllegalStateException(e);
++        }
++    }
++
++    /** Controlled storage reference in the required YYYY/MM/uuid.ext form; derived from the code hash. */
++    public static String storageRef(int n) {
++        return String.format("2026/01/%08x-0000-4000-8000-%012x.pdf", n, n);
++    }
++
++    public static DocumentEntity.OcrData ocrData(boolean verified) {
++        Map<String, DocumentEntity.ExtractedField> fields = new LinkedHashMap<>();
++        fields.put("english_text", field("Invoice Total", "Total 1,250.00", "Total 1,250.00", 96.5, 1, 0.10, 0.20));
++        fields.put("sinhala_text", field("ගෙවිය යුතු මුදල", "ගෙවිය යුතු මුදල රු. 1,250.00",
++                "ගෙවිය යුතු මුදල රු. 1,250.00", 88.0, 1, 0.10, 0.30));
++        fields.put("tamil_text", field("செலுத்த வேண்டிய தொகை", "செலுத்த வேண்டிய தொகை ரூ. 1,250.00",
++                "செலுத்த வேண்டிய தொகை ரூ. 1,250.00", 85.5, 2, 0.15, 0.25));
++        fields.put("mixed_unicode", field("Mixed", "Ref REF-0001 / යොමුව / குறிப்பு",
++                verified ? "Ref REF-0001 / යොමුව / குறிப்பு" : null, 79.0, 2, 0.05, 0.50));
++        return DocumentEntity.OcrData.builder()
++                .extractedText("Synthetic OCR text. සිංහල පෙළ. தமிழ் உரை.")
++                .extractedFields(fields)
++                .fieldsVerified(verified)
++                .verifiedBy(verified ? "SYN-HR-002" : null)
++                .verifiedAt(verified ? BASE.plusSeconds(600) : null)
++                .build();
++    }
++
++    public static DocumentEntity.ExtractedField correctedField() {
++        return DocumentEntity.ExtractedField.builder()
++                .label("Corrected Amount")
++                .originalValue("Total 1,2S0.00")
++                .verifiedValue("Total 1,250.00")
++                .confidence(62.0)
++                .boundingBox(new OcrBoundingBox(1, 0.1, 0.1, 0.3, 0.05))
++                .build();
++    }
++
++    private static DocumentEntity.ExtractedField field(String label, String original, String verified,
++                                                       double confidence, int page, double x, double y) {
++        return DocumentEntity.ExtractedField.builder()
++                .label(label)
++                .originalValue(original)
++                .verifiedValue(verified)
++                .confidence(confidence)
++                .boundingBox(new OcrBoundingBox(page, x, y, 0.4, 0.05))
++                .build();
++    }
++
++    public static DocumentEntity document(int n, String code, Department department, DocumentCategory category,
++                                          DocumentStatus status, SupportedLanguage language) {
++        return DocumentEntity.builder()
++                .id("doc-" + code.toLowerCase())
++                .documentCode(code)
++                .fileHash(syntheticSha256(code))
++                .originalFilename("synthetic-" + code.toLowerCase() + ".pdf")
++                .mimeType("application/pdf")
++                .fileSizeBytes(1_024L * n)
++                .storageRef(storageRef(n))
++                .channel(IntakeChannel.WEB_PORTAL)
++                .department(department)
++                .category(category)
++                .status(status)
++                .detectedLanguage(language)
++                .ocrConfidence(90.0)
++                .classificationConfidence(85.0)
++                .displaySummary("Synthetic fixture " + code)
++                .uploadedBy("SYN-HR-001")
++                .createdAt(BASE.plusSeconds(n * 3600L))
++                .updatedAt(BASE.plusSeconds(n * 3600L + 30))
++                .build();
++    }
++
++    public static DocumentEntity hrCv() {
++        DocumentEntity d = document(1, "DOC-SYN-0001", Department.HR, DocumentCategory.CV_JOB_APPLICATION,
++                DocumentStatus.VERIFIED, SupportedLanguage.EN);
++        d.setOcrData(ocrData(true));
++        return d;
++    }
++
++    public static DocumentEntity jobApplication() {
++        return document(2, "DOC-SYN-0002", Department.HR, DocumentCategory.CV_JOB_APPLICATION,
++                DocumentStatus.PENDING_VERIFICATION, SupportedLanguage.SI);
++    }
++
++    public static DocumentEntity financeInvoice() {
++        DocumentEntity d = document(3, "DOC-SYN-0003", Department.FINANCE, DocumentCategory.INVOICE,
++                DocumentStatus.PENDING_APPROVAL, SupportedLanguage.EN);
++        d.setApprovalState(DocumentEntity.ApprovalState.builder()
++                .tier(ApprovalTier.TIER_2_SINGLE_LEVEL)
++                .totalAmount(new BigDecimal("1250.00"))
++                .stages(List.of("Dept Approver"))
++                .currentStageIndex(0)
++                .decisions(List.of(DocumentEntity.ApprovalStepRecord.builder()
++                        .stageName("Dept Approver").decision(ApprovalDecision.PENDING)
++                        .actorId("SYN-FIN-001").build()))
++                .build());
++        return d;
++    }
++
++    public static DocumentEntity procurementPurchaseOrder() {
++        return document(4, "DOC-SYN-0004", Department.PROCUREMENT, DocumentCategory.PURCHASE_ORDER,
++                DocumentStatus.APPROVED, SupportedLanguage.TA);
++    }
++
++    public static DocumentEntity legalAgreement() {
++        return document(5, "DOC-SYN-0005", Department.LEGAL, DocumentCategory.LEGAL_CONTRACT,
++                DocumentStatus.IN_REVIEW, SupportedLanguage.EN);
++    }
++
++    public static DocumentEntity operationsDocument() {
++        return document(6, "DOC-SYN-0006", Department.OPERATIONS, DocumentCategory.WAYBILL,
++                DocumentStatus.RECEIVED, SupportedLanguage.EN);
++    }
++
++    public static DocumentEntity itServiceDocument() {
++        return document(7, "DOC-SYN-0007", Department.IT, DocumentCategory.SERVICE_RENEWAL,
++                DocumentStatus.EXTRACTED, SupportedLanguage.EN);
++    }
++
++    public static DocumentEntity newlyReceived() {
++        DocumentEntity d = document(8, "DOC-SYN-0008", Department.UNCLASSIFIED, DocumentCategory.UNCLASSIFIED,
++                DocumentStatus.INGESTED, null);
++        d.setOcrConfidence(null);
++        d.setClassificationConfidence(null);
++        return d;
++    }
++
++    public static DocumentEntity awaitingOcr() {
++        DocumentEntity d = document(9, "DOC-SYN-0009", Department.UNCLASSIFIED, DocumentCategory.UNCLASSIFIED,
++                DocumentStatus.RECEIVED, null);
++        d.setOcrConfidence(null);
++        d.setClassificationConfidence(null);
++        return d;
++    }
++
++    public static DocumentEntity awaitingVerification() {
++        DocumentEntity d = document(10, "DOC-SYN-0010", Department.FINANCE, DocumentCategory.RECEIPT,
++                DocumentStatus.PENDING_VERIFICATION, SupportedLanguage.SI);
++        d.setOcrData(ocrData(false));
++        return d;
++    }
++
++    public static DocumentEntity awaitingManualTriage() {
++        DocumentEntity d = document(11, "DOC-SYN-0011", Department.UNCLASSIFIED, DocumentCategory.GENERAL_DOCUMENT,
++                DocumentStatus.NEEDS_ROUTING, SupportedLanguage.TA);
++        d.setClassificationConfidence(41.0);
++        d.setTriageReason("Synthetic: classification uncertain; manual routing required");
++        return d;
++    }
++
++    public static DocumentEntity processingFailed() {
++        DocumentEntity d = document(12, "DOC-SYN-0012", Department.UNCLASSIFIED, DocumentCategory.UNCLASSIFIED,
++                DocumentStatus.PROCESSING_FAILED, null);
++        d.setOcrConfidence(null);
++        d.setClassificationConfidence(null);
++        d.setOcrData(DocumentEntity.OcrData.builder().extractionError("Synthetic OCR engine failure").build());
++        return d;
++    }
++
++    public static DocumentEntity rejected() {
++        DocumentEntity d = document(13, "DOC-SYN-0013", Department.UNCLASSIFIED, DocumentCategory.UNCLASSIFIED,
++                DocumentStatus.AUTO_REJECTED, SupportedLanguage.EN);
++        d.setTriageReason("Synthetic: rejected by gatekeeper fixture");
++        return d;
++    }
++
++    public static DocumentEntity verifiedDocument() {
++        DocumentEntity d = document(14, "DOC-SYN-0014", Department.FINANCE, DocumentCategory.INVOICE,
++                DocumentStatus.VERIFIED, SupportedLanguage.EN);
++        d.setOcrData(ocrData(true));
++        return d;
++    }
++
++    public static List<DocumentEntity> documents() {
++        return List.of(hrCv(), jobApplication(), financeInvoice(), procurementPurchaseOrder(), legalAgreement(),
++                operationsDocument(), itServiceDocument(), newlyReceived(), awaitingOcr(), awaitingVerification(),
++                awaitingManualTriage(), processingFailed(), rejected(), verifiedDocument());
++    }
++
++    // ------------------------------------------------------------- workflow
++
++    public static WorkflowLogEntity workflowLog(String code, String documentCode, Department from, Department to,
++                                                WorkflowStatus status, int n) {
++        return WorkflowLogEntity.builder()
++                .id("wf-" + code.toLowerCase())
++                .wfCode(code)
++                .documentId("doc-" + documentCode.toLowerCase())
++                .documentCode(documentCode)
++                .documentTitle("Synthetic document " + documentCode)
++                .language(SupportedLanguage.EN)
++                .sourceChannel(IntakeChannel.WEB_PORTAL)
++                .fromDepartment(from)
++                .toDepartment(to)
++                .summary("Synthetic handoff " + code)
++                .status(status)
++                .steps(List.of(
++                        WorkflowLogEntity.WorkflowStep.builder().title("Received").description("Synthetic step 1")
++                                .state("DONE").completedAt(BASE.plusSeconds(n * 100L)).build(),
++                        WorkflowLogEntity.WorkflowStep.builder().title("Handoff").description("Synthetic step 2")
++                                .state(status == WorkflowStatus.COMPLETED ? "DONE" : "ACTIVE").build()))
++                .createdAt(BASE.plusSeconds(n * 100L))
++                .updatedAt(BASE.plusSeconds(n * 100L + 10))
++                .build();
++    }
++
++    public static List<WorkflowLogEntity> workflowLogs() {
++        return List.of(
++                workflowLog("WF-SYN-0001", "DOC-SYN-0003", Department.FINANCE, Department.PROCUREMENT,
++                        WorkflowStatus.ACTIVE_HANDOFF, 1),
++                workflowLog("WF-SYN-0002", "DOC-SYN-0003", Department.PROCUREMENT, Department.FINANCE,
++                        WorkflowStatus.COMPLETED, 2),
++                workflowLog("WF-SYN-0003", "DOC-SYN-0005", Department.LEGAL, Department.FINANCE,
++                        WorkflowStatus.CANCELLED, 3));
++    }
++
++    // ---------------------------------------------------------------- audit
++
++    public static AuditLogEntity auditLog(String eventId, String actorId, String action, String targetEntity,
++                                          String targetId, AuditOutcome outcome, int n) {
++        return AuditLogEntity.builder()
++                .id("aud-" + eventId.toLowerCase())
++                .eventId(eventId)
++                .timestamp(BASE.plusSeconds(n * 60L))
++                .actorId(actorId)
++                .actorRole(UserRole.DEPT_OFFICER)
++                .department(Department.HR)
++                .action(action)
++                .targetEntity(targetEntity)
++                .targetId(targetId)
++                .outcome(outcome)
++                .requestId("req-syn-" + n)
++                .safeMetadata(Map.of("channel", "WEB_PORTAL", "note", "synthetic"))
++                .build();
++    }
++
++    public static List<AuditLogEntity> auditLogs() {
++        return List.of(
++                auditLog("EVT-SYN-0001", "SYN-HR-001", "DOCUMENT_UPLOAD", "DOCUMENT", "DOC-SYN-0001",
++                        AuditOutcome.SUCCESS, 1),
++                auditLog("EVT-SYN-0002", "SYN-HR-002", "DOCUMENT_VERIFY", "DOCUMENT", "DOC-SYN-0001",
++                        AuditOutcome.SUCCESS, 2),
++                auditLog("EVT-SYN-0003", "SYN-FIN-001", "DOCUMENT_APPROVE", "DOCUMENT", "DOC-SYN-0003",
++                        AuditOutcome.DENIED, 3),
++                auditLog("EVT-SYN-0004", "SYN-IT-001", "USER_DISABLE", "USER", "SYN-LEG-001",
++                        AuditOutcome.FAILURE, 4));
++    }
++}
+diff --git a/backend/src/test/java/com/documind/enterprise/fixture/SyntheticFixtureValidationTest.java b/backend/src/test/java/com/documind/enterprise/fixture/SyntheticFixtureValidationTest.java
+new file mode 100644
+index 0000000..9e6a2cd
+--- /dev/null
++++ b/backend/src/test/java/com/documind/enterprise/fixture/SyntheticFixtureValidationTest.java
+@@ -0,0 +1,112 @@
++package com.documind.enterprise.fixture;
++
++import com.documind.enterprise.domain.DocumentStatus;
++import com.documind.enterprise.model.AuditLogEntity;
++import com.documind.enterprise.model.DocumentEntity;
++import com.documind.enterprise.model.UserEntity;
++import com.documind.enterprise.model.WorkflowLogEntity;
++import jakarta.validation.Validation;
++import jakarta.validation.Validator;
++import jakarta.validation.ValidatorFactory;
++import org.junit.jupiter.api.AfterAll;
++import org.junit.jupiter.api.BeforeAll;
++import org.junit.jupiter.api.Test;
++
++import java.util.List;
++import java.util.stream.Stream;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++class SyntheticFixtureValidationTest {
++
++    private static ValidatorFactory factory;
++    private static Validator validator;
++
++    @BeforeAll
++    static void init() {
++        factory = Validation.buildDefaultValidatorFactory();
++        validator = factory.getValidator();
++    }
++
++    @AfterAll
++    static void close() {
++        factory.close();
++    }
++
++    @Test
++    void allFixturesSatisfyActualDomainValidation() {
++        for (UserEntity u : SyntheticFixtures.users()) {
++            assertThat(validator.validate(u)).as(u.getStaffId()).isEmpty();
++        }
++        for (DocumentEntity d : SyntheticFixtures.documents()) {
++            assertThat(validator.validate(d)).as(d.getDocumentCode()).isEmpty();
++        }
++        for (WorkflowLogEntity w : SyntheticFixtures.workflowLogs()) {
++            assertThat(validator.validate(w)).as(w.getWfCode()).isEmpty();
++        }
++        for (AuditLogEntity a : SyntheticFixtures.auditLogs()) {
++            assertThat(validator.validate(a)).as(a.getEventId()).isEmpty();
++        }
++    }
++
++    @Test
++    void identifiersAndHashesAreUniqueAndDeterministic() {
++        List<DocumentEntity> docs = SyntheticFixtures.documents();
++        assertThat(docs).hasSize(14);
++        assertThat(docs.stream().map(DocumentEntity::getDocumentCode).distinct()).hasSize(14);
++        assertThat(docs.stream().map(DocumentEntity::getFileHash).distinct()).hasSize(14);
++        assertThat(docs.stream().map(DocumentEntity::getStorageRef).distinct()).hasSize(14);
++        assertThat(SyntheticFixtures.documents().get(0).getFileHash()).isEqualTo(docs.get(0).getFileHash());
++        assertThat(SyntheticFixtures.users().stream().map(UserEntity::getEmail).distinct()).hasSize(9);
++    }
++
++    @Test
++    void usersUseSingleRoleReservedDomainAndNoRealCredentials() {
++        for (UserEntity u : SyntheticFixtures.users()) {
++            assertThat(u.getEmail()).endsWith("@example.com");
++            assertThat(u.getRole()).isNotNull();
++            assertThat(u.getPasswordHash()).isEqualTo(SyntheticFixtures.SYNTHETIC_PASSWORD_HASH);
++            assertThat(u.getStaffId()).startsWith("SYN-");
++        }
++        assertThat(SyntheticFixtures.users().stream().anyMatch(u -> !u.isEnabled())).isTrue();
++        assertThat(SyntheticFixtures.users().stream().map(UserEntity::getRole).distinct().count()).isEqualTo(7);
++    }
++
++    @Test
++    void documentFixturesCoverTriageFailureRejectionAndVerificationStates() {
++        List<DocumentStatus> statuses = SyntheticFixtures.documents().stream().map(DocumentEntity::getStatus).toList();
++        assertThat(statuses).contains(DocumentStatus.NEEDS_ROUTING, DocumentStatus.PROCESSING_FAILED,
++                DocumentStatus.AUTO_REJECTED, DocumentStatus.VERIFIED, DocumentStatus.PENDING_VERIFICATION,
++                DocumentStatus.INGESTED, DocumentStatus.RECEIVED);
++        assertThat(statuses.stream().noneMatch(DocumentStatus::isDeprecatedAtsStatus)).isTrue();
++        assertThat(SyntheticFixtures.awaitingManualTriage().getTriageReason()).isNotBlank();
++    }
++
++    @Test
++    void trilingualOcrFixtureContainsEnglishSinhalaTamilAndMixedUnicodeWithDistinctConfidences() {
++        DocumentEntity.OcrData ocr = SyntheticFixtures.ocrData(true);
++        String all = String.join(" ", ocr.getExtractedFields().values().stream()
++                .map(DocumentEntity.ExtractedField::getOriginalValue).toList());
++        assertThat(all).containsPattern("[A-Za-z]").containsPattern("[\\u0D80-\\u0DFF]")
++                .containsPattern("[\\u0B80-\\u0BFF]");
++        assertThat(ocr.getExtractedFields().get("mixed_unicode").getOriginalValue())
++                .containsPattern("[\\u0D80-\\u0DFF]").containsPattern("[\\u0B80-\\u0BFF]");
++        assertThat(ocr.isFieldsVerified()).isTrue();
++        assertThat(SyntheticFixtures.correctedField().getOriginalValue())
++                .isNotEqualTo(SyntheticFixtures.correctedField().getVerifiedValue());
++        DocumentEntity doc = SyntheticFixtures.hrCv();
++        assertThat(doc.getOcrConfidence()).isNotNull();
++        assertThat(doc.getClassificationConfidence()).isNotNull();
++    }
++
++    @Test
++    void auditAndWorkflowFixturesContainNoSensitiveMaterial() {
++        for (AuditLogEntity a : SyntheticFixtures.auditLogs()) {
++            assertThat(a.getSafeMetadata().keySet()).noneMatch(k -> k.toLowerCase().contains("password")
++                    || k.toLowerCase().contains("token"));
++            assertThat(a.getSafeMetadata().values()).noneMatch(v -> v.toLowerCase().startsWith("bearer "));
++        }
++        assertThat(SyntheticFixtures.workflowLogs().stream().map(WorkflowLogEntity::getDocumentId).distinct())
++                .hasSizeLessThan(SyntheticFixtures.workflowLogs().size());
++    }
++}
+diff --git a/backend/src/test/java/com/documind/enterprise/repository/PaginationSortingAndRangeTest.java b/backend/src/test/java/com/documind/enterprise/repository/PaginationSortingAndRangeTest.java
+new file mode 100644
+index 0000000..bbe9ab0
+--- /dev/null
++++ b/backend/src/test/java/com/documind/enterprise/repository/PaginationSortingAndRangeTest.java
+@@ -0,0 +1,92 @@
++package com.documind.enterprise.repository;
++
++import com.documind.enterprise.repository.query.SafePageRequest;
++import com.documind.enterprise.repository.query.SortPolicy;
++import com.documind.enterprise.repository.query.UtcTimeRange;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.ValueSource;
++import org.springframework.data.domain.Pageable;
++import org.springframework.data.domain.Sort;
++
++import java.time.Instant;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++
++class PaginationSortingAndRangeTest {
++
++    @Test
++    void defaultsAreFirstPageSize20WithPolicyDefaultSortAndTieBreaker() {
++        Pageable p = SafePageRequest.defaults(SortPolicy.DOCUMENT);
++        assertThat(p.getPageNumber()).isZero();
++        assertThat(p.getPageSize()).isEqualTo(20);
++        assertThat(p.getSort().stream().map(Sort.Order::getProperty)).containsExactly("createdAt", "id");
++        assertThat(p.getSort().getOrderFor("createdAt").getDirection()).isEqualTo(Sort.Direction.DESC);
++    }
++
++    @Test
++    void boundaryPageSizesAreAcceptedAndOutOfRangeRejected() {
++        assertThat(SafePageRequest.of(SortPolicy.AUDIT_LOG, 0, 1, null, null).getPageSize()).isEqualTo(1);
++        assertThat(SafePageRequest.of(SortPolicy.AUDIT_LOG, 0, 100, null, null).getPageSize()).isEqualTo(100);
++        assertThatThrownBy(() -> SafePageRequest.of(SortPolicy.AUDIT_LOG, 0, 0, null, null))
++                .isInstanceOf(IllegalArgumentException.class);
++        assertThatThrownBy(() -> SafePageRequest.of(SortPolicy.AUDIT_LOG, 0, 101, null, null))
++                .isInstanceOf(IllegalArgumentException.class);
++        assertThatThrownBy(() -> SafePageRequest.of(SortPolicy.AUDIT_LOG, 0, -5, null, null))
++                .isInstanceOf(IllegalArgumentException.class);
++    }
++
++    @Test
++    void negativeAndExcessivePageIndexesAreRejected() {
++        assertThatThrownBy(() -> SafePageRequest.of(SortPolicy.DOCUMENT, -1, 20, null, null))
++                .isInstanceOf(IllegalArgumentException.class);
++        assertThat(SafePageRequest.of(SortPolicy.DOCUMENT, SafePageRequest.MAX_PAGE_INDEX, 20, null, null)
++                .getPageNumber()).isEqualTo(10_000);
++        assertThatThrownBy(() -> SafePageRequest.of(SortPolicy.DOCUMENT, SafePageRequest.MAX_PAGE_INDEX + 1, 20,
++                null, null)).isInstanceOf(IllegalArgumentException.class);
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"passwordHash", "ocrData.extractedText", "storageRef", "fileHash", "$where",
++            "createdAt; drop", "", "CREATEDAT"})
++    void sortFieldsOutsideTheAllowlistAreRejectedForDocuments(String field) {
++        assertThatThrownBy(() -> SafePageRequest.of(SortPolicy.DOCUMENT, 0, 20, field, null))
++                .isInstanceOf(IllegalArgumentException.class);
++    }
++
++    @Test
++    void everyAllowlistedDocumentFieldIsAcceptedWithStableSecondaryKey() {
++        for (String field : SortPolicy.DOCUMENT.allowedFields()) {
++            Pageable p = SafePageRequest.of(SortPolicy.DOCUMENT, 0, 20, field, Sort.Direction.ASC);
++            assertThat(p.getSort().stream().map(Sort.Order::getProperty)).containsExactly(field, "id");
++        }
++        assertThat(SortPolicy.DOCUMENT.allowedFields())
++                .containsExactlyInAnyOrder("documentCode", "createdAt", "updatedAt", "status", "originalFilename");
++    }
++
++    @Test
++    void allowlistsNeverContainSensitiveOrStoragePaths() {
++        for (SortPolicy policy : new SortPolicy[]{SortPolicy.DOCUMENT, SortPolicy.WORKFLOW_LOG,
++                SortPolicy.AUDIT_LOG, SortPolicy.USER}) {
++            assertThat(policy.allowedFields()).doesNotContain("passwordHash", "storageRef", "fileHash",
++                    "email", "safeMetadata", "extractedText");
++        }
++        assertThat(SortPolicy.WORKFLOW_LOG.allowedFields()).containsExactlyInAnyOrder("createdAt", "updatedAt", "status");
++        assertThat(SortPolicy.AUDIT_LOG.allowedFields()).containsExactlyInAnyOrder("timestamp", "eventId");
++    }
++
++    @Test
++    void timeRangeIsStartInclusiveEndExclusiveAndValidated() {
++        Instant a = Instant.parse("2026-01-01T00:00:00Z");
++        Instant b = Instant.parse("2026-02-01T00:00:00Z");
++        UtcTimeRange r = new UtcTimeRange(a, b);
++        assertThat(r.fromInclusive()).isEqualTo(a);
++        assertThat(r.toExclusive()).isEqualTo(b);
++        assertThatThrownBy(() -> new UtcTimeRange(b, a)).isInstanceOf(IllegalArgumentException.class);
++        assertThatThrownBy(() -> new UtcTimeRange(a, a)).isInstanceOf(IllegalArgumentException.class);
++        assertThatThrownBy(() -> new UtcTimeRange(null, b)).isInstanceOf(IllegalArgumentException.class);
++        assertThatThrownBy(() -> new UtcTimeRange(a, a.plusSeconds(367L * 86400)))
++                .isInstanceOf(IllegalArgumentException.class);
++    }
++}
+diff --git a/backend/src/test/java/com/documind/enterprise/repository/RepositoryActivationSafetyTest.java b/backend/src/test/java/com/documind/enterprise/repository/RepositoryActivationSafetyTest.java
+new file mode 100644
+index 0000000..fa154bb
+--- /dev/null
++++ b/backend/src/test/java/com/documind/enterprise/repository/RepositoryActivationSafetyTest.java
+@@ -0,0 +1,39 @@
++package com.documind.enterprise.repository;
++
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.context.ApplicationContext;
++import org.springframework.core.env.Environment;
++import org.springframework.test.context.ActiveProfiles;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++/**
++ * Foundation-only startup guard: adding repository interfaces must not activate any Mongo infrastructure.
++ */
++@SpringBootTest
++@ActiveProfiles("test")
++class RepositoryActivationSafetyTest {
++
++    @Autowired
++    ApplicationContext context;
++
++    @Autowired
++    Environment environment;
++
++    @Test
++    void noRepositoryProxyMongoClientOrTemplateBeansExistWhilePersistenceIsDisabled() {
++        assertThat(context.getBeanNamesForType(UserRepository.class)).isEmpty();
++        assertThat(context.getBeanNamesForType(DocumentRepository.class)).isEmpty();
++        assertThat(context.getBeanNamesForType(WorkflowLogRepository.class)).isEmpty();
++        assertThat(context.getBeanNamesForType(AuditLogRepository.class)).isEmpty();
++        assertThat(context.getBeanNamesForType(com.mongodb.client.MongoClient.class)).isEmpty();
++        assertThat(context.getBeanNamesForType(org.springframework.data.mongodb.core.MongoTemplate.class)).isEmpty();
++    }
++
++    @Test
++    void automaticIndexCreationRemainsDisabled() {
++        assertThat(environment.getProperty("spring.data.mongodb.auto-index-creation")).isEqualTo("false");
++    }
++}
+diff --git a/backend/src/test/java/com/documind/enterprise/repository/RepositoryContractTest.java b/backend/src/test/java/com/documind/enterprise/repository/RepositoryContractTest.java
+new file mode 100644
+index 0000000..3546902
+--- /dev/null
++++ b/backend/src/test/java/com/documind/enterprise/repository/RepositoryContractTest.java
+@@ -0,0 +1,148 @@
++package com.documind.enterprise.repository;
++
++import com.documind.enterprise.model.AuditLogEntity;
++import com.documind.enterprise.model.DocumentEntity;
++import com.documind.enterprise.model.UserEntity;
++import com.documind.enterprise.model.WorkflowLogEntity;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.ValueSource;
++import org.springframework.data.domain.Page;
++import org.springframework.data.domain.Pageable;
++import org.springframework.data.domain.Slice;
++import org.springframework.data.mongodb.core.MongoOperations;
++import org.springframework.data.mongodb.core.convert.MappingMongoConverter;
++import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
++import org.springframework.data.mongodb.core.convert.NoOpDbRefResolver;
++import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
++import org.springframework.data.mongodb.repository.support.MongoRepositoryFactory;
++import org.springframework.data.repository.Repository;
++import org.springframework.data.repository.core.support.DefaultRepositoryMetadata;
++import org.springframework.data.repository.query.parser.PartTree;
++
++import java.lang.reflect.Method;
++import java.lang.reflect.Modifier;
++import java.util.Arrays;
++import java.util.List;
++import java.util.Optional;
++import java.util.Set;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatCode;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.when;
++
++/**
++ * Offline verification of repository contracts. No MongoDB server, MongoClient or network is used:
++ * the repository factory receives a mocked {@link MongoOperations}. This proves interface shape and
++ * derived-query property parsing, NOT query results against a live database (pending T-003C).
++ */
++class RepositoryContractTest {
++
++    private static final List<Class<?>> REPOSITORIES = List.of(
++            UserRepository.class, DocumentRepository.class, WorkflowLogRepository.class, AuditLogRepository.class);
++
++    private static final Set<String> FORBIDDEN_PREFIXES = Set.of("delete", "remove", "findAll", "saveAll", "deleteAll");
++
++    private static MongoOperations offlineOperations() {
++        MongoMappingContext context = new MongoMappingContext();
++        context.setSimpleTypeHolder(new MongoCustomConversions(List.of()).getSimpleTypeHolder());
++        context.afterPropertiesSet();
++        MappingMongoConverter converter = new MappingMongoConverter(NoOpDbRefResolver.INSTANCE, context);
++        converter.setCustomConversions(new MongoCustomConversions(List.of()));
++        converter.afterPropertiesSet();
++        MongoOperations operations = mock(MongoOperations.class);
++        when(operations.getConverter()).thenReturn(converter);
++        return operations;
++    }
++
++    private static Class<?> domainType(Class<?> repository) {
++        return new DefaultRepositoryMetadata(repository).getDomainType();
++    }
++
++    @Test
++    void exactlyFourRepositoriesBindToTheFourApprovedEntitiesWithStringIds() {
++        assertThat(REPOSITORIES.stream().map(RepositoryContractTest::domainType).toList())
++                .containsExactly(UserEntity.class, DocumentEntity.class, WorkflowLogEntity.class,
++                        AuditLogEntity.class);
++        for (Class<?> repository : REPOSITORIES) {
++            assertThat(new DefaultRepositoryMetadata(repository).getIdType()).isEqualTo(String.class);
++            assertThat(Repository.class).isAssignableFrom(repository);
++            // narrow base: not MongoRepository / CrudRepository
++            assertThat(Arrays.stream(repository.getInterfaces()).map(Class::getName))
++                    .containsExactly(Repository.class.getName());
++        }
++    }
++
++    @Test
++    void noDestructiveOrUnboundedMethodsAreExposed() {
++        for (Class<?> repository : REPOSITORIES) {
++            for (Method m : repository.getMethods()) {
++                assertThat(FORBIDDEN_PREFIXES.stream().noneMatch(p -> m.getName().startsWith(p)))
++                        .as(repository.getSimpleName() + "." + m.getName()).isTrue();
++            }
++        }
++    }
++
++    @Test
++    void everyMultiResultQueryIsPagedAndUniqueLookupsUseOptional() {
++        for (Class<?> repository : REPOSITORIES) {
++            for (Method m : repository.getDeclaredMethods()) {
++                if (Modifier.isStatic(m.getModifiers()) || m.getName().equals("save")) {
++                    continue;
++                }
++                Class<?> rt = m.getReturnType();
++                boolean paged = rt == Page.class || rt == Slice.class;
++                boolean takesPageable = Arrays.asList(m.getParameterTypes()).contains(Pageable.class);
++                if (paged) {
++                    assertThat(takesPageable).as(m.getName() + " must take Pageable").isTrue();
++                } else {
++                    assertThat(rt == Optional.class || rt == boolean.class)
++                            .as(m.getName() + " must return Optional/boolean/Page/Slice").isTrue();
++                    assertThat(takesPageable).isFalse();
++                }
++            }
++        }
++    }
++
++    @Test
++    void repositoryFactoryParsesEveryDerivedQueryAgainstActualEntityProperties() {
++        MongoRepositoryFactory factory = new MongoRepositoryFactory(offlineOperations());
++        for (Class<?> repository : REPOSITORIES) {
++            assertThatCode(() -> factory.getRepository(repository))
++                    .as("derived queries of " + repository.getSimpleName() + " must parse")
++                    .doesNotThrowAnyException();
++        }
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings = {"findByStaffIdx", "findByRoles", "findByDepartmentAndStatuss"})
++    void misspelledPropertyPathsAreDetectedByQueryParsing(String badMethod) {
++        // negative control: proves the parsing technique used above really rejects unknown properties
++        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
++                () -> new PartTree(badMethod, UserEntity.class));
++    }
++
++    @Test
++    void negativeControlRepositoryWithBadPropertyFailsFactoryCreation() {
++        MongoRepositoryFactory factory = new MongoRepositoryFactory(offlineOperations());
++        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
++                () -> factory.getRepository(BrokenRepository.class));
++    }
++
++    interface BrokenRepository extends Repository<UserEntity, String> {
++        Optional<UserEntity> findByNoSuchProperty(String value);
++    }
++
++    @Test
++    void triageQueueDelegatesToNeedsRoutingOnly() throws Exception {
++        Method m = DocumentRepository.class.getMethod("findManualTriageQueue", Pageable.class);
++        assertThat(m.isDefault()).isTrue();
++    }
++
++    @Test
++    void userRepositoryUsesSingularRoleProperty() {
++        assertThat(Arrays.stream(UserRepository.class.getMethods()).map(Method::getName))
++                .contains("findByRole").doesNotContain("findByRoles", "findByRolesContaining");
++    }
++}
