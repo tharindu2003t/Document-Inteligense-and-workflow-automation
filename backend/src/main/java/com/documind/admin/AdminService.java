@@ -28,22 +28,22 @@ public class AdminService {
         // 1. Save the new department.
         Department saved = departments.save(department);
         // 2. Create the protected bucket in the same transaction.
-        categories.save(new Category(null, "General", saved, true, true));
+        categories.save(new Category(null, "General", saved.getCode(), true, true));
         return saved;
     }
 
     /** Add a normal category. */
-    public Category add(Long id, String name) {
+    public Category add(String id, String name) {
         // 1. Identify the department and requested category.
         Department dept = departments.findById(id).orElseThrow(this::missing);
-        if (categories.findByDepartmentAndNameIgnoreCase(dept, name).isPresent()) {
+        if (categories.findByDepartmentCodeAndNameIgnoreCase(dept.getCode(), name).isPresent()) {
             throw new ResponseStatusException(CONFLICT, "Category already exists");
         }
-        return categories.save(new Category(null, name, dept, false, true));
+        return categories.save(new Category(null, name, dept.getCode(), false, true));
     }
 
     /** Protect the mandatory General bucket. */
-    private Category editable(Long id) {
+    private Category editable(String id) {
         // 1. Find the category by ID.
         Category category = categories.findById(id).orElseThrow(this::missing);
         // 2. Refuse changes to General.
@@ -54,15 +54,17 @@ public class AdminService {
     }
 
     /** Remove an editable category. */
-    public void delete(Long id) {
+    public void delete(String id) {
         // 1. Apply the protection check before deletion.
         categories.delete(editable(id));
     }
 
     /** Enable or disable a normal category. */
-    public void categoryStatus(Long id, boolean active) {
+    public void categoryStatus(String id, boolean active) {
         // 1. Check that the category can be changed.
-        editable(id).setActive(active);
+        Category category = editable(id);
+        category.setActive(active);
+        categories.save(category);
     }
 
     /** List staff for account management. */
@@ -72,7 +74,7 @@ public class AdminService {
     }
 
     /** Update access for a staff member. */
-    public void staffStatus(Long id, boolean active, String actor) {
+    public void staffStatus(String id, boolean active, String actor) {
         // 1. Identify the target account and the caller.
         User user = users.findById(id).orElseThrow(this::missing);
         // 2. Prevent accidental self-lockout.
@@ -80,6 +82,7 @@ public class AdminService {
             throw new ResponseStatusException(FORBIDDEN, "Cannot disable your own account");
         }
         user.setActive(active);
+        users.save(user);
     }
 
     /** Report a missing record. */

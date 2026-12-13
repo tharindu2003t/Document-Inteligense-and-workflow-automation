@@ -1,6 +1,8 @@
 package com.documind.common;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.*;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.index.*;
 import lombok.*;
 
 /** Group files inside a department and protect its General bucket. */
@@ -8,16 +10,15 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Entity
-@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"department_id", "name"}))
+@Document(collection = "categories")
+@CompoundIndex(def = "{'departmentCode':1,'name':1}", unique = true,
+        collation = "{'locale':'en','strength':2}")
 public class Category {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @Column(nullable = false)
+    @Id
+    private String id;
     private String name;
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "department_id")
-    private Department department;
+    @Indexed
+    private String departmentCode;
     private boolean protectedBucket;
     private boolean active;
 }

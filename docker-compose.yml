@@ -1,0 +1,46 @@
+services:
+  mongo:
+    image: mongo:7
+    # A single replica member supports transactions on a development laptop.
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - documind_mongo_data:/data/db
+    networks: [documind-network]
+    healthcheck:
+      # Initialize once and wait for the primary to accept writes.
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - >-
+          try { if (db.hello().isWritablePrimary) quit(0);
+          if (!db.hello().setName) rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]});
+          } catch (e) { print(e); } quit(1);
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  documind-backend:
+    build: ./backend
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      # Docker resolves the service name on the shared network.
+      MONGODB_URI: mongodb://mongo:27017/documind
+      MONGODB_TRANSACTIONS: "true"
+      SERVER_ADDRESS: "0.0.0.0"
+    volumes:
+      - documind_storage:/app/storage/attachments
+    networks: [documind-network]
+
+networks:
+  documind-network:
+    driver: bridge
+
+volumes:
+  documind_mongo_data:
+  documind_storage:

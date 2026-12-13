@@ -26,14 +26,15 @@ public class AuthService {
         // 1. Normalize identifiers before checking them.
         String email = request.email().toLowerCase(Locale.ROOT);
         String id = request.empId().toUpperCase(Locale.ROOT);
-        Department dept = departments.findByCode(request.departmentCode())
-                .filter(Department::isActive)
-                .orElseThrow(() -> new ResponseStatusException(BAD_REQUEST, "Invalid department"));
-        // 2. Check the role and invitation against this department.
-        if (request.role().global() != dept.getCode().equals("GOVERNANCE")) {
+        String scope = request.departmentCode();
+        // 2. Governance has its own invitation but no mailbox or document buckets.
+        if (request.role().global() != "GOV".equals(scope)) {
             throw new ResponseStatusException(BAD_REQUEST, "Role does not match department");
         }
-        if (!dept.getInviteCode().equals(request.inviteCode())) {
+        String invite = request.role().global() ? "GOV-2026" : departments.findByCode(scope)
+                .filter(Department::isActive).map(Department::getInviteCode)
+                .orElseThrow(() -> new ResponseStatusException(BAD_REQUEST, "Invalid department"));
+        if (!invite.equals(request.inviteCode())) {
             throw new ResponseStatusException(FORBIDDEN, "Invalid invite code");
         }
         // 3. Reject duplicates before hashing the password.
@@ -47,7 +48,7 @@ public class AuthService {
         boolean active = request.role() == Role.DEPT_OFFICER;
         User user = users.save(new User(null, id, request.fullName().trim(), email,
                 encoder.encode(request.password()), request.role(),
-                request.role().global() ? null : dept.getCode(), active));
+                scope, active));
         return response(user);
     }
 
@@ -60,7 +61,8 @@ public class AuthService {
                 .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Invalid credentials"));
         // 2. Reject disabled accounts and incorrect department choices.
         if (!user.isActive() || !JwtUtil.scope(user).equals(request.departmentCode())
-                || departments.findByCode(request.departmentCode()).filter(Department::isActive).isEmpty()) {
+                || (!user.getRole().global() && departments.findByCode(request.departmentCode())
+                        .filter(Department::isActive).isEmpty())) {
             throw new ResponseStatusException(FORBIDDEN, "Account disabled or department mismatch");
         }
         return response(user);

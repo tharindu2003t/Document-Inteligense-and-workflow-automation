@@ -21,11 +21,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Check real uploads against H2 so the guard, model and API are tested together. */
-@SpringBootTest(properties = {"documind.storage.dir=target/test-attachments", "documind.imap.enabled=false",
-        "spring.datasource.url=jdbc:h2:mem:step2", "documind.open-api=true"})
+/** Check real uploads against MongoDB so the guard, model and API are tested together. */
+@SpringBootTest(properties = "documind.security.enabled=true")
 @ActiveProfiles("dev")
 @AutoConfigureMockMvc
+@org.springframework.security.test.context.support.WithMockUser(roles = "DEPT_OFFICER")
 @Transactional
 class StepTwoTest {
     @Autowired MockMvc mvc;
@@ -69,13 +69,13 @@ class StepTwoTest {
 
     /** Send a real multipart request and find its saved row. */
     private DocumentRecord upload(String name, String text) throws Exception {
-        // 1. Send the file without a JWT to test local access.
+        // 1. Send the file with the test officer signed in.
         var file = new MockMultipartFile("file", name, "text/plain", text.getBytes(StandardCharsets.UTF_8));
         var result = mvc.perform(multipart("/api/intake/upload").file(file).param("departmentCode","FINANCE")
                 .param("senderEmail","demo@company.example").param("subject","Example"))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.trackingId").isString()).andReturn();
         // 2. Check the saved record instead of relying only on the response.
-        return documents.findById(mapper.readTree(result.getResponse().getContentAsString()).get("id").asLong())
+        return documents.findById(mapper.readTree(result.getResponse().getContentAsString()).get("id").asText())
                 .orElseThrow();
     }
 
@@ -111,7 +111,18 @@ class StepTwoTest {
                  "extractedFields":{"referenceCode":"REF7"}}
                 """)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("APPROVED"))
                 .andExpect(jsonPath("$.categoryName").value("Supplier Invoices"));
-        assertThat(doc.getExtractedFieldsJson()).contains("REF7", "Flowers");
+        assertThat(documents.findById(doc.getId()).orElseThrow().getExtractedFieldsJson()).contains("REF7", "Flowers");
+    }
+
+    /** Check that mailbox-specific labels survive the complete upload path. */
+    @Test
+    void financeBuckets() throws Exception {
+        // 1. Exercise all four Finance labels, including the slash and spaces.
+        for (String name : java.util.List.of("Supplier Invoices", "Utility Bills", "Payment Receipts", "Credit / Debit Notes")) {
+            var result = upload("finance.txt", name);
+            assertThat(result.getCategoryName()).isEqualTo(name);
+            assertThat(result.getSign()).isEqualTo(ClassificationSign.GREEN);
+        }
     }
 
     /** Dangerous extensions must win even when the contents look like an invoice. */

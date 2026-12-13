@@ -1,6 +1,8 @@
 package com.documind.intake;
 
 import com.documind.document.*;
+import com.documind.common.DepartmentCatalog;
+import com.documind.common.DepartmentCatalog.Lesson;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.*;
@@ -11,34 +13,40 @@ import smile.classification.DiscreteNaiveBayes;
 /** Learn which words describe each department's work so uncertain files go to a person. */
 @Service
 public class SmileClassifierService {
-    /** Each lesson pairs a seeded category with example words. */
-    private record Lesson(String department, String category, String words) {}
-    private final List<Lesson> lessons = List.of(
-            new Lesson("FINANCE", "Supplier Invoices", "invoice supplier payable subtotal vat total amount billing"),
-            new Lesson("HR", "Personnel", "employee recruitment resume candidate salary personnel payroll leave"),
-            new Lesson("OPERATIONS", "Reports", "operations report incident production shift maintenance output daily"),
-            new Lesson("PROCUREMENT", "Purchase Orders", "purchase order quotation procurement vendor tender quantity requisition"),
-            new Lesson("LEGAL", "Contracts", "contract agreement clause liability legal parties terms signature"),
-            new Lesson("CUSTOMER_SERVICE", "Tickets", "ticket complaint customer support issue refund service helpdesk"));
-    private final List<String> vocabulary = lessons.stream().flatMap(l -> Arrays.stream(l.words().split(" "))).toList();
-    private final DiscreteNaiveBayes model = new DiscreteNaiveBayes(
-            DiscreteNaiveBayes.Model.MULTINOMIAL, lessons.size(), vocabulary.size());
+    private static final double THRESHOLD = 0.75;
     private final ObjectMapper mapper;
+    private final Map<String, Model> models = new HashMap<>();
 
-    /** Train once at startup so uploads can share the same model. */
+    /** Each department compares only the categories that belong to its mailbox. */
+    private record Model(List<Lesson> lessons, List<String> vocabulary, DiscreteNaiveBayes classifier) {}
+
+    /** Train all 22 category labels once when the application starts. */
     public SmileClassifierService(ObjectMapper mapper) {
-        // 1. Give each category an equal number of examples.
+        // 1. Create one model per department so similar words cannot send files to another team.
         this.mapper = mapper;
-        for (int i = 0; i < lessons.size(); i++) {
-            // 2. Teach each word alone and then in its category context.
-            String words = lessons.get(i).words();
-            for (String word : words.split(" ")) model.update(features(word), i);
-            model.update(features(words), i);
+        for (var department : DepartmentCatalog.ALL) {
+            var lessons = department.lessons();
+            var vocabulary = lessons.stream().flatMap(l -> Arrays.stream(l.words().split(" "))).distinct().toList();
+            var classifier = new DiscreteNaiveBayes(DiscreteNaiveBayes.Model.MULTINOMIAL,
+                    lessons.size(), vocabulary.size());
+            // 2. Give every label the same number of examples.
+            for (int i = 0; i < lessons.size(); i++) {
+                String words = lessons.get(i).words();
+                String[] tokens = words.split(" ");
+                for (int j = 0; j < tokens.length; j++) {
+                    // 3. Teach single words and pairs so "supplier quotations" is stronger than "supplier".
+                    classifier.update(features(tokens[j], vocabulary), i);
+                    String pair = tokens[j] + " " + tokens[(j + 1) % tokens.length];
+                    classifier.update(features(pair, vocabulary), i);
+                }
+                classifier.update(features(words, vocabulary), i);
+            }
+            models.put(department.code(), new Model(lessons, vocabulary, classifier));
         }
     }
 
     /** Convert text to numbers without giving repeated words extra weight. */
-    private int[] features(String text) {
+    private int[] features(String text, List<String> vocabulary) {
         // 1. Split words at spaces, numbers and punctuation.
         Set<String> words = new HashSet<>(Arrays.asList(text.toLowerCase(Locale.ROOT).split("[^a-z]+")));
         // 2. Mark every known word that appears in the document.
@@ -53,22 +61,27 @@ public class SmileClassifierService {
         doc.setSign(ClassificationSign.AMBER);
         doc.setConfidence(0);
         doc.setExtractedFieldsJson(fields(text));
-        int[] input = features(text);
+        Model model = models.get(doc.getDepartmentCode());
+        if (model == null) return;
+        int[] input = features(text, model.vocabulary());
         if (Arrays.stream(input).sum() == 0) return;
 
-        // 2. Ask Smile for the probability of every trained category.
-        double[] scores = new double[lessons.size()];
-        model.predict(input, scores);
-        for (int i = 0; i < scores.length; i++) {
-            Lesson lesson = lessons.get(i);
-            if (!lesson.department().equals(doc.getDepartmentCode())) continue;
-            // 3. Compare the unrounded percentage with the 75 percent rule.
-            doc.setConfidence(scores[i] * 100);
-            if (doc.getConfidence() >= 75.0) {
-                doc.setCategoryName(lesson.category());
-                doc.setSign(ClassificationSign.GREEN);
-            }
+        // 2. Compare only the winning score. Keep the API's 0 to 100 percentage.
+        double[] scores = new double[model.lessons().size()];
+        int winner = model.classifier().predict(input, scores);
+        double probability = scores[winner];
+        doc.setConfidence(probability * 100);
+        // 3. Compare before rounding so 74.999 percent still needs review.
+        if (confident(probability)) {
+            doc.setCategoryName(model.lessons().get(winner).category());
+            doc.setSign(ClassificationSign.GREEN);
         }
+    }
+
+    /** Use the same rule for every department, including an exact 75 percent match. */
+    public static boolean confident(double probability) {
+        // 1. Smile returns a probability between zero and one.
+        return probability >= THRESHOLD;
     }
 
     /** Read a labelled value without guessing missing data. */

@@ -32,7 +32,7 @@ public class AttachmentGuardService {
     }
 
     /** Calculate a fingerprint that changes when the file content changes. */
-    private String hash(byte[] bytes) {
+    public static String hash(byte[] bytes) {
         // 1. Use the SHA-256 algorithm built into Java.
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));

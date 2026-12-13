@@ -1,6 +1,8 @@
 package com.documind.common;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.*;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.index.*;
 import lombok.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -9,23 +11,19 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Entity
-@Table(name = "staff")
+@Document(collection = "users")
 public class User {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @Column(nullable = false, unique = true)
+    @Id
+    private String id;
+    @Indexed(unique = true)
     private String empId;
-    @Column(nullable = false)
     private String fullName;
-    @Column(nullable = false, unique = true)
+    @Indexed(unique = true)
     private String email;
     @JsonIgnore
-    @Column(nullable = false)
     private String passwordHash;
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private Role role;
+    @Indexed
     private String departmentCode;
     private boolean active;
 }

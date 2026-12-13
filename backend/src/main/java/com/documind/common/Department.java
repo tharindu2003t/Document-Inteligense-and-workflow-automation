@@ -1,26 +1,27 @@
 package com.documind.common;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.*;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.index.*;
 import lombok.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-/** Store a team’s mailbox and invite code for intake and registration. */
+/** Store a team's mailbox and invite code for intake and registration. */
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Entity
+@Document(collection = "departments")
 public class Department {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @Column(nullable = false, unique = true)
+    @Id
+    private String id;
+    @Indexed(unique = true)
     private String code;
-    @Column(nullable = false)
     private String name;
-    @Column(nullable = false, unique = true)
+    @Indexed(unique = true)
     private String mailboxEmail;
     @JsonIgnore
-    @Column(nullable = false, unique = true)
+    @Indexed(unique = true)
     private String inviteCode;
     private boolean active;
 }

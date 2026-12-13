@@ -1,0 +1,25 @@
+name: DocuMind backend
+"on":
+  push:
+    branches: [main, 'PS/2022/**']
+  pull_request:
+    branches: [main, 'PS/2022/**']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    steps:
+      # 1. Use the same Java version as Docker.
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      # 2. Embedded MongoDB starts during tests. Package only after they pass.
+      - run: mvn -B -f backend/pom.xml test
+      - run: mvn -B -f backend/pom.xml package -DskipTests

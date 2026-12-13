@@ -1,0 +1,21 @@
+# Flapdoodle starts a separate local replica set on a free port for each test context.
+de.flapdoodle.mongodb.embedded:
+  version: 7.0.14
+  storage:
+    repl-set-name: rs0
+    oplog-size: 64
+spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/documind_test
+documind:
+  storage:
+    dir: target/test-attachments
+  imap:
+    enabled: false
+  smtp:
+    enabled: false
+  mongo:
+    transactions: true
+  security:
+    enabled: true

@@ -29,16 +29,17 @@ public class GlobalExceptionHandler {
     }
 
     /** Handle unreadable requests. */
-    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
+            org.springframework.web.method.annotation.HandlerMethodValidationException.class})
     ResponseEntity<?> malformed() {
         // 1. Return a safe message without parser details.
         return error(400, "Invalid request");
     }
 
     /** Handle duplicate database values. */
-    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ExceptionHandler({DataIntegrityViolationException.class, org.springframework.dao.OptimisticLockingFailureException.class})
     ResponseEntity<?> conflict() {
-        // 1. Report a conflict without exposing SQL.
+        // 1. Report a conflict without exposing database details.
         return error(409, "Record conflicts with existing data");
     }
 

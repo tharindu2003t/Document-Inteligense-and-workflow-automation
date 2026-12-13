@@ -1,4 +1,15 @@
+# Keep the default demo accounts on this computer. Docker sets its own bind address.
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
 documind:
+  security:
+    # Disable only for a private Swagger demo.
+    enabled: true
+  mongo:
+    # Standalone MongoDB cannot commit multi-document transactions.
+    transactions: ${MONGODB_TRANSACTIONS:false}
+  smtp:
+    enabled: false
   storage:
     # Keep originals outside the web server's public folders.
     dir: ./storage/attachments
@@ -6,6 +17,11 @@ documind:
     # Enable only after setting up the department mailboxes.
     enabled: false
 spring:
+  mail:
+    properties:
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
   servlet:
     multipart:
       # Match the intake limit and allow room for the request fields.
@@ -13,30 +29,13 @@ spring:
       max-request-size: 11MB
   profiles:
     default: dev
-  jpa:
-    open-in-view: false
+  data:
+    mongodb:
+      # Compass can open the same URI. Docker and Atlas override it.
+      uri: ${MONGODB_URI:mongodb://localhost:27017/documind}
+      auto-index-creation: true
 jwt:
   secret: ${JWT_SECRET:}
   expiration-ms: ${JWT_EXPIRATION_MS:3600000}
 app:
   origins: http://localhost:5173,http://localhost:3000
----
-spring:
-  config:
-    activate:
-      on-profile: dev
-  datasource:
-    url: jdbc:h2:mem:documind;DB_CLOSE_DELAY=-1
-    username: sa
-    password: ""
-  h2:
-    console:
-      enabled: true
-  jpa:
-    hibernate:
-      ddl-auto: create-drop
-server:
-  address: 127.0.0.1
-documind:
-  # Local Step 2 tests can call the API without a token.
-  open-api: true

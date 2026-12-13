@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /** Check that the original login and admin rules still work with strict security. */
-@SpringBootTest(properties = "documind.open-api=false")
+@SpringBootTest(properties = "documind.security.enabled=true")
 @ActiveProfiles("dev")
 @AutoConfigureMockMvc
 @Transactional
@@ -43,12 +43,50 @@ class StepOneTest {
     void seedAndDocs() throws Exception {
         // 1. Run setup again and count the saved rows.
         seeder.run();
-        assertThat(departments.count()).isEqualTo(7);
-        assertThat(categories.count()).isEqualTo(14);
+        assertThat(departments.count()).isEqualTo(6);
+        assertThat(categories.count()).isEqualTo(28);
+        assertThat(categories.findAll()).filteredOn(Category::isProtectedBucket).hasSize(6);
+        // 2. Check the proposal labels independently of the training vocabulary.
+        checkDepartment("OPERATIONS", "operations@company.example", "OPS-2026",
+                "Sub-contractor Production Reports",
+                "Third-Party Quality Test Reports",
+                "Delivery Notes & Bills of Lading",
+                "Equipment Maintenance Quotations", "General");
+        checkDepartment("FINANCE", "finance@company.example", "FIN-2026",
+                "Supplier Invoices",
+                "Utility Bills",
+                "Payment Receipts",
+                "Credit / Debit Notes", "General");
+        checkDepartment("HR", "hr@company.example", "HR-2026",
+                "Job Applications / CVS (ATS Module)",
+                "Educational & Skill Certificates",
+                "External Training Proposals", "General");
+        checkDepartment("PROCUREMENT", "procurement@company.example", "PROC-2026",
+                "Supplier Quotations",
+                "Proforma Invoices",
+                "Supplier Registration Forms",
+                "Delivery Schedules", "General");
+        checkDepartment("LEGAL", "legal@company.example", "LEG-2026",
+                "Commercial Contracts",
+                "Legal Notices",
+                "Regulatory / Export Compliance Certificates", "General");
+        checkDepartment("CUSTOMER_SERVICE", "support@company.example", "SUP-2026",
+                "Customer Complaints",
+                "Refund / Return Requests",
+                "Warranty Claims",
+                "Order Modification Requests", "General");
         assertThat(users.count()).isEqualTo(5);
         departments.findAll().forEach(d -> assertThat(categories
-                .findByDepartmentAndNameIgnoreCase(d, "General").orElseThrow().isProtectedBucket()).isTrue());
-        // 2. Check that API documentation loads.
+                .findByDepartmentCodeAndNameIgnoreCase(d.getCode(), "General").orElseThrow().isProtectedBucket()).isTrue());
+    }
+
+    /** MongoDB's health command needs the same transaction-free request as a browser. */
+    @Test
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    void publicHealth() throws Exception {
+        // 1. Check both public health routes and API discovery without a token.
+        mvc.perform(get("/actuator/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("UP"));
+        mvc.perform(get("/api/health")).andExpect(status().isOk()).andExpect(jsonPath("$.database").value("mongodb"));
         mvc.perform(get("/v3/api-docs")).andExpect(status().isOk()).andExpect(jsonPath("$.paths").exists());
     }
 
@@ -71,20 +109,58 @@ class StepOneTest {
         mvc.perform(post(url).contentType("application/json").content(body)).andExpect(status().isConflict());
     }
 
+    /** Verify the mailbox, invitation and full list of buckets for one department. */
+    private void checkDepartment(String code, String mailbox, String invite, String... names) {
+        // 1. Match the mailbox and code exactly.
+        Department department = departments.findByCode(code).orElseThrow();
+        assertThat(department.getMailboxEmail()).isEqualTo(mailbox);
+        assertThat(department.getInviteCode()).isEqualTo(invite);
+        // 2. Reject missing, additional or misspelled categories.
+        assertThat(categories.findAll()).filteredOn(c -> code.equals(c.getDepartmentCode()))
+                .extracting(Category::getName).containsExactlyInAnyOrder(names);
+    }
+
+    /** The frontend can sign in as each demo role and register in all seven scopes. */
+    @Test
+    void scopes() throws Exception {
+        // 1. Test all five demo passwords and department choices.
+        for (Role role : Role.values()) {
+            String scope = role.global() ? "GOV" : "OPERATIONS";
+            assertThat(login(role.name().toLowerCase(java.util.Locale.ROOT), scope, 200)).startsWith("Bearer ey");
+        }
+        // 2. All six departmental invitations and the separate governance invitation must work.
+        var invites = java.util.Map.of("OPERATIONS", "OPS-2026", "FINANCE", "FIN-2026", "HR", "HR-2026",
+                "LEGAL", "LEG-2026", "CUSTOMER_SERVICE", "SUP-2026", "PROCUREMENT", "PROC-2026", "GOV", "GOV-2026");
+        for (var invite : invites.entrySet()) {
+            String scope = invite.getKey();
+            String role = scope.equals("GOV") ? "INTERNAL_AUDITOR" : "DEPT_OFFICER";
+            String body = """
+                    {"empId":"ID-%1$s","fullName":"New Staff","email":"new%1$s@company.example",
+                     "password":"new-password","role":"%2$s","departmentCode":"%1$s","inviteCode":"%3$s"}
+                    """.formatted(scope, role, invite.getValue());
+            mvc.perform(post("/api/auth/register").contentType("application/json").content(body))
+                    .andExpect(status().isCreated()).andExpect(jsonPath("$.departmentCode").value(scope));
+        }
+    }
+
     /** Check account and role restrictions. */
     @Test
     void staffAccess() throws Exception {
         // 1. Try an incorrect department and invalid credentials.
         login("super_admin", "HR", 403);
         login("unknown", "HR", 401);
-        String admin = login("super_admin", "GOVERNANCE", 200);
+        String admin = login("super_admin", "GOV", 200);
         String officer = login("dept_officer", "OPERATIONS", 200);
+        mvc.perform(get("/api/documents")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/documents").header("Authorization", admin)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/documents/paged").header("Authorization", admin)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/documents").header("Authorization", officer)).andExpect(status().isOk());
         String staff = "/api/admin/staff";
         mvc.perform(get(staff).header("Authorization", officer)).andExpect(status().isForbidden());
         mvc.perform(get(staff).header("Authorization", admin)).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].passwordHash").doesNotExist());
         // 2. Disable the officer and retry the existing token.
-        Long id = users.findByEmail("dept_officer@company.example").orElseThrow().getId();
+        String id = users.findByEmail("dept_officer@company.example").orElseThrow().getId();
         mvc.perform(patch(staff + "/" + id).header("Authorization", admin)
                 .contentType("application/json").content("""
                         {"active":false}
@@ -93,18 +169,32 @@ class StepOneTest {
         login("dept_officer", "OPERATIONS", 403);
     }
 
+    /** Check the browser request made before a React update. */
+    @Test
+    void frontendCors() throws Exception {
+        // 1. Both development origins must be allowed to send the token.
+        for (String origin : java.util.List.of("http://localhost:5173", "http://localhost:3000")) {
+            mvc.perform(options("/api/documents/abc/review").header("Origin", origin)
+                            .header("Access-Control-Request-Method", "PUT")
+                            .header("Access-Control-Request-Headers", "Authorization"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Access-Control-Allow-Origin", origin))
+                    .andExpect(header().string("Access-Control-Allow-Headers", "Authorization"));
+        }
+    }
+
     /** Test the mandatory bucket rule. */
     @Test
     void protectGeneral() throws Exception {
         // 1. Sign in as an administrator.
-        String admin = login("super_admin", "GOVERNANCE", 200);
+        String admin = login("super_admin", "GOV", 200);
         mvc.perform(post("/api/admin/departments").header("Authorization", admin)
                 .contentType("application/json").content("""
                         {"code":"IT","name":"IT","mailboxEmail":"it@company.example","inviteCode":"IT-2026"}
                         """)).andExpect(status().isCreated()).andExpect(jsonPath("$.inviteCode").doesNotExist());
         Department dept = departments.findByCode("IT").orElseThrow();
         String url = "/api/admin/categories/" +
-                categories.findByDepartmentAndNameIgnoreCase(dept, "General").orElseThrow().getId();
+                categories.findByDepartmentCodeAndNameIgnoreCase(dept.getCode(), "General").orElseThrow().getId();
         // 2. Try deleting and disabling the same protected bucket.
         mvc.perform(delete(url).header("Authorization", admin)).andExpect(status().isForbidden());
         mvc.perform(patch(url).header("Authorization", admin).contentType("application/json")

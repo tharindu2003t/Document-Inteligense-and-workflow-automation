@@ -21,14 +21,8 @@ public class DataSeeder implements CommandLineRunner {
     /** Prepare local data when the server starts. */
     @Transactional
     public void run(String... args) {
-        // 1. Create the six departments and governance scope.
-        seed("OPERATIONS", "Operations", "OPS", "Reports");
-        seed("FINANCE", "Finance", "FIN", "Supplier Invoices");
-        seed("HR", "Human Resources", "HR", "Personnel");
-        seed("PROCUREMENT", "Procurement", "PROC", "Purchase Orders");
-        seed("LEGAL", "Legal", "LEG", "Contracts");
-        seed("CUSTOMER_SERVICE", "Customer Service", "SUP", "Tickets");
-        seed("GOVERNANCE", "Governance", "GOV", "Policies");
+        // 1. Only the six mailboxes receive buckets. GOV is a sign-in scope.
+        DepartmentCatalog.ALL.forEach(this::seed);
 
         // 2. Create only missing staff accounts.
         for (Role role : Role.values()) {
@@ -36,26 +30,33 @@ public class DataSeeder implements CommandLineRunner {
             String id = "TEST-" + role.name();
             if (!users.existsByEmailOrEmpId(email, id)) {
                 users.save(new User(null, id, "Demo " + role, email, encoder.encode("123"),
-                        role, role.global() ? null : "OPERATIONS", true));
+                        role, role.global() ? "GOV" : "OPERATIONS", true));
             }
         }
     }
 
     /** Keep repeated startup safe. */
-    private void seed(String code, String name, String prefix, String category) {
-        // 1. Reuse an existing department when possible.
-        Department dept = departments.findByCode(code).orElseGet(() ->
-                departments.save(new Department(null, code, name,
-                        code.toLowerCase(java.util.Locale.ROOT) + "@company.example", prefix + "-2026", true)));
+    private void seed(DepartmentCatalog entry) {
+        // 1. Reuse the department and preserve any decision to disable it.
+        String code = entry.code();
+        Department dept = departments.findByCode(code).orElseGet(Department::new);
+        if (dept.getId() == null) dept.setActive(true);
+        dept.setCode(code);
+        dept.setName(entry.name());
+        dept.setMailboxEmail(entry.mailbox());
+        dept.setInviteCode(entry.invite());
+        departments.save(dept);
         // 2. Restore protection even if an earlier setup was incomplete.
-        Category general = categories.findByDepartmentAndNameIgnoreCase(dept, "General")
-                .orElseGet(() -> new Category(null, "General", dept, true, true));
+        Category general = categories.findByDepartmentCodeAndNameIgnoreCase(dept.getCode(), "General")
+                .orElseGet(() -> new Category(null, "General", dept.getCode(), true, true));
         general.setProtectedBucket(true);
         general.setActive(true);
         categories.save(general);
-        // 3. Add the normal category only once.
-        if (categories.findByDepartmentAndNameIgnoreCase(dept, category).isEmpty()) {
-            categories.save(new Category(null, category, dept, false, true));
+        // 3. Add each configured category once without deleting staff-created buckets.
+        for (var lesson : entry.lessons()) {
+            if (categories.findByDepartmentCodeAndNameIgnoreCase(code, lesson.category()).isEmpty()) {
+                categories.save(new Category(null, lesson.category(), code, false, true));
+            }
         }
     }
 }
