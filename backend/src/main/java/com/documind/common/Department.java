@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+/** Store a team’s mailbox and invite code for intake and registration. */
 @Getter
 @Setter
 @NoArgsConstructor

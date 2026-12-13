@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+/** Keep login and role details together for access checks. */
 @Getter
 @Setter
 @NoArgsConstructor

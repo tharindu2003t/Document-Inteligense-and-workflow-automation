@@ -3,6 +3,7 @@ package com.documind.common;
 import jakarta.persistence.*;
 import lombok.*;
 
+/** Group files inside a department and protect its General bucket. */
 @Getter
 @Setter
 @NoArgsConstructor

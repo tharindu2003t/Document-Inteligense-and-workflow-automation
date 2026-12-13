@@ -1,4 +1,16 @@
+documind:
+  storage:
+    # Keep originals outside the web server's public folders.
+    dir: ./storage/attachments
+  imap:
+    # Enable only after setting up the department mailboxes.
+    enabled: false
 spring:
+  servlet:
+    multipart:
+      # Match the intake limit and allow room for the request fields.
+      max-file-size: 10MB
+      max-request-size: 11MB
   profiles:
     default: dev
   jpa:
@@ -25,3 +37,6 @@ spring:
       ddl-auto: create-drop
 server:
   address: 127.0.0.1
+documind:
+  # Local Step 2 tests can call the API without a token.
+  open-api: true

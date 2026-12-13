@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.*;
 
+/** Check identity and department membership before issuing a token. */
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -19,19 +20,23 @@ public class AuthService {
     private final PasswordEncoder encoder;
     private final JwtUtil jwt;
 
+    /** Check a new account before granting access. */
     @Transactional
     public AuthResponse register(RegisterRequest request) {
+        // 1. Normalize identifiers before checking them.
         String email = request.email().toLowerCase(Locale.ROOT);
         String id = request.empId().toUpperCase(Locale.ROOT);
         Department dept = departments.findByCode(request.departmentCode())
                 .filter(Department::isActive)
                 .orElseThrow(() -> new ResponseStatusException(BAD_REQUEST, "Invalid department"));
+        // 2. Check the role and invitation against this department.
         if (request.role().global() != dept.getCode().equals("GOVERNANCE")) {
             throw new ResponseStatusException(BAD_REQUEST, "Role does not match department");
         }
         if (!dept.getInviteCode().equals(request.inviteCode())) {
             throw new ResponseStatusException(FORBIDDEN, "Invalid invite code");
         }
+        // 3. Reject duplicates before hashing the password.
         if (users.existsByEmailOrEmpId(email, id)) {
             throw new ResponseStatusException(CONFLICT, "Email or employee ID already registered");
         }
@@ -46,11 +51,14 @@ public class AuthService {
         return response(user);
     }
 
+    /** Check the selected department at sign-in. */
     public AuthResponse login(LoginRequest request) {
+        // 1. Read the credentials and identify the account.
         User user = users.findByEmail(request.email().toLowerCase(Locale.ROOT))
                 .filter(u -> request.password().getBytes(StandardCharsets.UTF_8).length <= 72
                         && encoder.matches(request.password(), u.getPasswordHash()))
                 .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Invalid credentials"));
+        // 2. Reject disabled accounts and incorrect department choices.
         if (!user.isActive() || !JwtUtil.scope(user).equals(request.departmentCode())
                 || departments.findByCode(request.departmentCode()).filter(Department::isActive).isEmpty()) {
             throw new ResponseStatusException(FORBIDDEN, "Account disabled or department mismatch");
@@ -58,7 +66,9 @@ public class AuthService {
         return response(user);
     }
 
+    /** Build the token response. */
     private AuthResponse response(User user) {
+        // 1. Issue tokens only for active accounts.
         return new AuthResponse(user.isActive() ? jwt.sign(user) : null,
                 user.getEmail(), user.getRole(), JwtUtil.scope(user));
     }

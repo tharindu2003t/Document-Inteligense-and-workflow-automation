@@ -13,29 +13,40 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.*;
 
+/** Choose which requests need a login so we can test intake locally. */
 @Configuration
 public class SecurityConfig {
+    /** Keep passwords safe even when local API testing is enabled. */
     @Bean
     BCryptPasswordEncoder encoder() {
+        // 1. Use the same password format as the seeded users.
         return new BCryptPasswordEncoder();
     }
 
+    /** Set the access rules used before a request reaches a controller. */
     @Bean
     SecurityFilterChain security(HttpSecurity http, JwtUtil jwt, UserRepository users,
+                                 @Value("${documind.open-api:false}") boolean open,
                                  @Value("${app.origins}") List<String> origins) throws Exception {
+        // 1. Allow the local frontend to call the backend.
         CorsConfiguration cors = new CorsConfiguration();
         cors.setAllowedOrigins(origins);
         cors.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        // 2. Keep requests stateless so switching JWT checks back on is easy.
         return http.csrf(c -> c.disable())
                 .cors(c -> c.configurationSource(request -> cors))
                 .headers(h -> h.frameOptions(f -> f.sameOrigin()))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(a -> a
-                        .requestMatchers("/api/auth/**", "/h2-console/**", "/swagger-ui/**",
+                .authorizeHttpRequests(a -> {
+                    // 3. Temporarily open every API, including admin, for local Step 2 testing.
+                    // Set documind.open-api=false to require JWT login again.
+                    if (open) a.requestMatchers("/api/**").permitAll();
+                    a.requestMatchers("/api/auth/**", "/h2-console/**", "/swagger-ui/**",
                                 "/swagger-ui.html", "/v3/api-docs/**", "/error").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("SUPER_ADMIN")
-                        .anyRequest().authenticated())
+                        .anyRequest().authenticated();
+                })
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((q, r, ex) -> error(r, 401, "Authentication required"))
                         .accessDeniedHandler((q, r, ex) -> error(r, 403, "Forbidden")))
@@ -43,7 +54,9 @@ public class SecurityConfig {
                 .build();
     }
 
+    /** Give the frontend a readable error when access is refused. */
     private void error(HttpServletResponse response, int status, String message) throws IOException {
+        // 1. Send a JSON error with the matching HTTP status.
         response.setStatus(status);
         response.setContentType("application/json");
         response.getWriter().printf("{\"status\":%d,\"message\":\"%s\"}", status, message);
